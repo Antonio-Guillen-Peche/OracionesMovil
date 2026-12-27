@@ -65,12 +65,47 @@ test('Sin reintentos si ya ha vuelto a sonar, terminó, falló o se quitó la pi
   for (const cambio of [{ paused: false }, { ended: true }, { error: {} }, { getAttribute: () => null }]) {
     const { control, estado, cambios, audio } = caso()
     control.preparar()
+    control.sonando()
     estado('interrupted')
     control.pausaExterna()
     Object.assign(audio, cambio)
     estado('active')
     assert.deepEqual(cambios, [])
   }
+})
+
+test('El aviso de interrupción actualiza la pausa aunque el elemento aún indique que está sonando', () => {
+  const { control, estado, audio, panel, desconectar } = caso()
+  desconectar()
+  const eventos = []
+  control.escuchar(audio, () => eventos.push('reanudar'), () => {
+    eventos.push('interrumpir')
+    audio.paused = true
+  })
+  audio.paused = false
+  control.preparar()
+  control.sonando()
+  estado('interrupted')
+  estado('interrupted')
+  assert.equal(panel.playbackState, 'paused')
+  assert.deepEqual(eventos, ['interrumpir'])
+  estado('active')
+  estado('active')
+  assert.deepEqual(eventos, ['interrumpir', 'reanudar'])
+})
+
+test('Los controles del sistema reciben una posición válida y se limpian al cerrar', () => {
+  const posiciones = []
+  const control = crearSesion({ mediaSession: { setPositionState: p => posiciones.push(p) } })
+  control.posicion(NaN, 15, 1)
+  control.posicion(100, 160, 1.25)
+  control.posicion(100, -1, 0.75)
+  control.liberar('none')
+  assert.deepEqual(posiciones, [
+    { duration:100, position:100, playbackRate:1.25 },
+    { duration:100, position:0, playbackRate:0.75 },
+    undefined,
+  ])
 })
 
 test('Funciona sin las API de sesión y conserva una sesión preexistente', () => {
