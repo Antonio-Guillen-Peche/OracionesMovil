@@ -17,6 +17,18 @@ export function crearSesion(entorno) {
     } catch {}
   }
 
+  function posicion(duracion, segundo, velocidad) {
+    if (!Number.isFinite(duracion) || duracion <= 0 || !Number.isFinite(segundo) ||
+        !Number.isFinite(velocidad) || velocidad <= 0) return
+    try {
+      entorno.mediaSession?.setPositionState?.({
+        duration: duracion,
+        position: Math.max(0, Math.min(duracion, segundo)),
+        playbackRate: velocidad,
+      })
+    } catch {}
+  }
+
   function preparar() {
     cancelarEspera()
     reproduciendo = false
@@ -51,6 +63,9 @@ export function crearSesion(entorno) {
     } catch {}
     propia = false
     informar(estado)
+    if (estado === 'none') {
+      try { entorno.mediaSession?.setPositionState?.() } catch {}
+    }
   }
 
   function pausaExterna() {
@@ -68,19 +83,25 @@ export function crearSesion(entorno) {
     }
   }
 
-  function escuchar(audio, reanudar) {
+  function escuchar(audio, reanudar, interrumpir = () => {}) {
     function cambio() {
       if (!sesion || !reproduciendo) return
-      if (sesion.state === 'interrupted' && (espera !== null || audio.paused)) {
+      if (sesion.state === 'interrupted') {
         cancelarEspera()
-        interrumpida = true
+        if (!interrumpida) {
+          interrumpida = true
+          informar('paused')
+          interrumpir()
+        }
         return
       }
       if (!interrumpida || sesion.state !== 'active') return
       interrumpida = false
       // WebKit suele reanudar el elemento por su cuenta. Si sigue pausado,
       // permitir un único intento sin volver a cargar la pista ni moverla.
-      if (audio.paused && !audio.ended && !audio.error && audio.getAttribute('src')) reanudar()
+      if (audio.ended || audio.error || !audio.getAttribute('src')) return
+      if (audio.paused) reanudar()
+      else sonando()
     }
     try {
       const actual = entorno.audioSession
@@ -91,5 +112,5 @@ export function crearSesion(entorno) {
     }
   }
 
-  return { preparar, sonando, liberar, pausaExterna, escuchar }
+  return { preparar, sonando, liberar, posicion, pausaExterna, escuchar }
 }
