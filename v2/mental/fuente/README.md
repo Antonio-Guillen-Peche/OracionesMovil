@@ -1,6 +1,8 @@
-# Oración mental 2.0.5
+# Oración mental 2.0.6
 
 [Abrir Oración mental](https://antonio-guillen-peche.github.io/OracionesMovil/v2/mental/)
+
+El reproductor conserva el punto de escucha durante las pausas y comparte su posición con los controles del dispositivo. Puede retomar una interrupción comunicada por el sistema cuando se recupera la sesión de audio.
 
 El reproductor muestra el tiempo en el aro y sitúa los saltos de 15 segundos a los lados. El menú inferior y los filtros de búsqueda usan el mismo cristal. En Hoy, Ajustes está junto a Calendario.
 
