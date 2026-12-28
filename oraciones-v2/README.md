@@ -1,8 +1,10 @@
-# Libro de Oraciones 2.0.3
+# Libro de Oraciones 2.0.4
 
 [Abrir Libro de Oraciones](https://antonio-guillen-peche.github.io/OracionesMovil/v2/oraciones/)
 
 El menú inferior permite cambiar de sección con un toque o arrastrando la pestaña. El modo de lectura conserva sus controles de índice, concentración y voz.
+
+«Escuchar esta oración» lee las palabras de la oración, las respuestas y el «Amén». Las numeraciones, referencias e indicaciones de rezo se pueden consultar en el libro.
 
 La zona de la hora y la batería conserva el color de la cabecera durante el cierre de las ventanas. Al comprobar la transición, revisar también el desplazamiento largo y los fondos Claro y Noche.
 

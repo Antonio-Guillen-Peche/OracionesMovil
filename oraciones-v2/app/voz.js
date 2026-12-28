@@ -20,6 +20,40 @@ export function speechSession(synth, id, Utterance) {
 const missingVoice = 'La voz elegida no está disponible. Revisa Aa → Interlineado y voz.';
 const sample = ['El Señor esté con vosotros.', 'Y con tu espíritu.'];
 
+// Algunas indicaciones del original comparten el estilo del texto de oración.
+const proseInstruction = /^(?:Examen de conciencia\. Haz,|Invoca a tu ángel custodio,|Reza el acto de contrición pidiendo|Haz un propósito concreto para el próximo día:|Es costumbre dedicar a San José los siete domingos)/u;
+const textOf = (node) => node?.innerText || node?.textContent || '';
+
+function spokenPrayer(node) {
+  if (node.matches('h2, h3, .attr, .exh, .note, .ref, .rub, .rubl, .subt')) return '';
+  if (node.matches('.label')) {
+    const invitation = plain(node.textContent);
+    return /^(?:Oremos|Orémus)$/iu.test(invitation) ? invitation : '';
+  }
+
+  if (node.matches('.lit > li')) {
+    const invocation = textOf(node.querySelector('.inv'));
+    const response = textOf(node.querySelector('.resp'));
+    return plain(invocation + ' ' + response);
+  }
+  if (node.matches('.bul > li') && proseInstruction.test(plain(textOf(node.parentElement.previousElementSibling)))) {
+    return '';
+  }
+
+  const body = node.querySelector(':scope > .t, :scope > .stt') ?? node;
+  const text = plain(textOf(body));
+  if (proseInstruction.test(text)) return '';
+
+  const label = plain(textOf(body.querySelector(':scope > .ant')));
+  const words = label && text.startsWith(label) ? text.slice(label.length) : text;
+  return words
+    .replace(/^Dile: “(.+)”\.?$/u, '$1.')
+    .replace(/\s*\((?:[1-3]\s*)?\p{Lu}\p{L}{0,4}\s+\d+\s*,\s*\d+(?:[-–.]\d+)*\)/gu, '')
+    .replace(/\s*\(Atribuida a [^)]+\)/gu, '')
+    .replace(/([.!?…])?\s*\(T\. P\. (?:Aleluya|Allelúia)\)(\.)?/gu, (_match, before, after) => before || after || '')
+    .trim();
+}
+
 export function createPlayer({
   notice,
   scrollInto,
@@ -125,7 +159,7 @@ export function createPlayer({
     const nodes = prayerBlocks();
     const content = nodes.map((node) => ({
       node,
-      text: plain(node.innerText || node.textContent),
+      text: spokenPrayer(node),
     }));
     const selected = preferences().voice;
     if (selected === SCREEN_READER) {
