@@ -316,8 +316,19 @@ nav.es-tabs a:active {transform:none;opacity:1}
 .guia-rosario .rezar {border-radius:24px;background:var(--tint);border:0}
 .guia-rosario .rezar .paso {background:var(--card);color:var(--app)}
 .guia-rosario .cuentas span {border-color:var(--app)}
-html.just :is(.mioracion>p,.contemplar>p:not(.cita,.fruto-guia)) {
-  text-align:justify;text-align-last:auto;-webkit-hyphens:auto;hyphens:auto;text-wrap:wrap;
+:is(.mioracion > p, .contemplar > p:not(.cita, .fruto-guia), .texto-voz p) {
+  -webkit-hyphens: none;
+  hyphens: none;
+}
+html.just :is(.mioracion > p, .contemplar > p:not(.cita, .fruto-guia), .texto-voz p) {
+  text-align: justify;
+  text-align-last: start;
+  text-wrap: wrap;
+  word-break: normal;
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 5 2 2;
 }
 @media(max-height:710px) {
   nav.es-tabs a,.barra-rezo :is(a,button) {min-height:50px}
