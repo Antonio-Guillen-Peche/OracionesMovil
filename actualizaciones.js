@@ -21,6 +21,7 @@ html:has(#actualizar-app[open]) {overflow:hidden}
   border:0;background:transparent;color:inherit}
 #actualizar-app h2 {margin:0;font:800 19px/1.26 var(--fu,Manrope,system-ui,sans-serif);
   letter-spacing:-.03em;color:inherit;text-transform:none;text-align:center;outline:none}
+#actualizar-app #actualizar-titulo::before {content:none;display:none}
 #actualizar-app .version-cuerpo {padding:20px 20px 22px}
 #actualizar-app .version-icono {display:grid;place-items:center;width:52px;height:52px;margin:0 auto 13px;
   border-radius:50%;background:var(--tint,var(--surface,#eef1f5));color:var(--app,var(--accent,#31465e))}
