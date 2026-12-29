@@ -3,7 +3,8 @@ import './borde-ios.js'
 import { prepararPantallas } from './arranque'
 import { configurarGestos } from './movil'
 import { crearRetroceso, entrar, sinReproductor } from './navegacion'
-import { vigilar } from './actualizaciones'
+import { vigilarActualizaciones } from './actualizaciones'
+import { version } from '../package.json'
 import { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useCatalogo, useDatos } from './almacen'
@@ -59,7 +60,6 @@ const titulosPanel = {
   calendario: 'Calendario',
   velocidad: 'Velocidad',
   borrar: 'Eliminar nota',
-  actualizar: 'Nueva versión',
 }
 const limpio = { texto: '', canal: '', fecha: '' }
 const comienzo = { vista: 'inicio', y: 0 }
@@ -101,7 +101,6 @@ function App() {
   const [modal, panel] = useState('')
   const [opcion, opciones] = useState(null)
   const [fallo, fallar] = useState(false)
-  const [actualizacion, ofrecer] = useState(null)
   const [filtro, cambiarFiltro] = useState(limpio)
   const [limite, ampliar] = useState(20)
   const contenido = useRef(null)
@@ -109,7 +108,6 @@ function App() {
   const pila = useRef([])
   const [retroceso] = useState(() => crearRetroceso(navigator.standalone ? null : window.history))
   const [estadoVersion, indicar] = useState('')
-  const activando = useRef(false)
   const { vista } = ruta
   const serie = vista === 'serie' && especiales.find((s) => s.id === ruta.id)
   const seccion = tabs.some(([v]) => v === vista) ? vista : pila.current[0]?.vista || 'inicio'
@@ -284,9 +282,9 @@ function App() {
         .register('./sw.js', { scope: './', updateViaCache: 'none' })
         .then((reg) => {
           if (!desmontado)
-            dejar = vigilar(reg, (instalar) => {
-              ofrecer(() => instalar)
-              panel('actualizar')
+            dejar = vigilarActualizaciones(reg, {
+              nombre: 'Oración mental', version,
+              ocupada: () => !!document.querySelector('[data-en-uso]'),
             })
         })
         .catch(() => {})
@@ -298,30 +296,6 @@ function App() {
       window.removeEventListener('falloAlGuardar', falloAlGuardar)
     }
   }, [])
-  async function actualizar() {
-    if (!actualizacion || activando.current) return
-    activando.current = true
-    // Se libera el diálogo en el propio toque, aun si el servicio ya cambió.
-    salirPanel()
-    indicar('Actualizando…')
-    let huboActividad = false
-    const marcarActividad = () => {
-      huboActividad = true
-    }
-    const eventos = ['pointerdown', 'keydown', 'input']
-    eventos.forEach((tipo) => window.addEventListener(tipo, marcarActividad, true))
-    try {
-      if (!(await actualizacion())) throw Error()
-      if (huboActividad || document.querySelector('[data-en-uso], dialog[open]')) {
-        indicar('Actualización lista. Se aplicará la próxima vez que abras la app.')
-      } else location.reload()
-    } catch {
-      indicar('No se pudo actualizar. Puedes seguir utilizando esta versión.')
-    } finally {
-      eventos.forEach((tipo) => window.removeEventListener(tipo, marcarActividad, true))
-      activando.current = false
-    }
-  }
   function elegir(d) {
     if (!['buscar','estrella'].includes(vista)) verDia(d)
     else {
@@ -331,7 +305,6 @@ function App() {
     }
   }
   function salirPanel() {
-    if (modal === 'actualizar') ofrecer(null)
     cerrar()
   }
   const a = {
@@ -475,17 +448,6 @@ function App() {
                     Eliminar
                   </button>
                 </div>
-              </>
-            )}
-            {modal === 'actualizar' && (
-              <>
-                <p className="pista">Hay una actualización de Oración mental preparada.</p>
-                <button className="primario" onClick={actualizar}>
-                  Actualizar ahora
-                </button>
-                <button className="todo" onClick={salirPanel}>
-                  Más tarde
-                </button>
               </>
             )}
           </Panel>
