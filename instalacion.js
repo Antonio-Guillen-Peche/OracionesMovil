@@ -1,6 +1,8 @@
+import { abrirActualizaciones, vigilarActualizaciones } from './actualizaciones.js';
 import { configurarGestos } from './gestos.js';
 import { el, btn, escape } from './utilidades.js';
-export function createInstaller({ sheet, label, hide, idleHome }) {
+export function createInstaller({ sheet, label, hide, ocupada }) {
+  const opciones = { nombre: 'Libro de Oraciones', version: 'Edición original', ocupada };
   configurarGestos(document);
   // La copia sin conexión se limita al directorio de esta aplicación.
   let promptInstall = null,
@@ -26,27 +28,11 @@ export function createInstaller({ sheet, label, hide, idleHome }) {
         'Para guardar el libro sin conexión, abre el enlace HTTPS en Safari o Chrome.',
       );
     try {
-      // Solo al arrancar en la portada, sin interrumpir una lectura, un
-      // diálogo ni una navegación. La primera instalación no necesita recarga.
-      if (navigator.serviceWorker.controller) {
-        const started = Date.now();
-        navigator.serviceWorker.addEventListener(
-          'controllerchange',
-          () => {
-            if (
-              navigator.serviceWorker.controller &&
-              Date.now() - started < 12000 &&
-              idleHome()
-            )
-              location.reload();
-          },
-          { once: true },
-        );
-      }
       const reg = await navigator.serviceWorker.register('./sw.js', {
         scope: './',
         updateViaCache: 'none',
       });
+      vigilarActualizaciones(reg, opciones);
       const check = async () => {
         if (!reg.active || reg.active.state !== 'activated') return;
         const ch = new MessageChannel();
@@ -100,5 +86,14 @@ export function createInstaller({ sheet, label, hide, idleHome }) {
     hide();
     await event.prompt();
   }
-  return { install, installed, register, prompt };
+  return {
+    buscar() {
+      hide();
+      abrirActualizaciones(opciones);
+    },
+    install,
+    installed,
+    register,
+    prompt,
+  };
 }
