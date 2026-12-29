@@ -1,4 +1,5 @@
-import { vigilarActualizaciones } from '../actualizaciones.js';
+import { vigilarActualizaciones } from '../../../actualizaciones.js';
+import { version } from '../../package.json';
 import { useEffect, useState } from 'react';
 
 import { Button } from './elementos';
@@ -54,7 +55,9 @@ export function useInstall() {
         prepararArranque();
         const registration = await service.register('./sw.js', { scope: './', updateViaCache: 'none' });
         if (!vigente) return;
-        salir = vigilarActualizaciones(registration, 'Libro de Oraciones');
+        salir = vigilarActualizaciones(registration, {
+          nombre: 'Libro de Oraciones', version, ocupada: () => !!window.speechSynthesis?.speaking,
+        });
         const check = async () => {
           if (registration.active?.state !== 'activated') return;
           const channel = new MessageChannel();

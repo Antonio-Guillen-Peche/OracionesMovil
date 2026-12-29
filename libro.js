@@ -125,13 +125,7 @@ const player = createPlayer({
   preferences: () => prefs,
 });
 const installer = createInstaller({
-  idleHome: () =>
-    key === 'index' &&
-    !document.hidden &&
-    !modal.open &&
-    panel.hidden &&
-    !player.active() &&
-    scrollY === 0,
+  ocupada: () => player.active(),
   sheet,
   label,
   hide,
@@ -394,6 +388,7 @@ function more() {
   if (data.canImport())
     content += option('copy', 'Copiar favoritas e intenciones', 'book-marked');
   content += option('install', 'Instalación y uso sin conexión', 'download');
+  content += option('actualizar', 'Buscar actualizaciones', 'refresh-cw');
   sheet('Libro de oraciones', content);
 }
 function copy() {
@@ -771,6 +766,7 @@ const actions = {
     data.importData();
   },
   install: installer.install,
+  actualizar: installer.buscar,
   'native-install': installer.prompt,
   voice: () => {
     hide();
