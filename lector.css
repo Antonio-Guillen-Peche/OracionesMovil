@@ -1029,12 +1029,15 @@ button.fav:active {
 /* texto justificado (opción del panel Aa), con división de palabras en español */
 html.just
   .pg
-  :is(p.tx, p.vr, p.note, ul.bul li, ul.exam li):not(.h4c):not(.cons):not(
-    .verso
-  ) {
+  :is(p.tx, p.vr, p.note, ul.bul li, ul.exam li):not(.h4c, .cons) {
   text-align: justify;
-  -webkit-hyphens: manual;
-  hyphens: manual;
+  text-align-last: start;
+  text-wrap: wrap;
+  word-break: normal;
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 5 2 2;
 }
 .pg :is(p.tx, p.vr, p.note, ul.bul li, ul.exam li) {
   -webkit-hyphens: none;
