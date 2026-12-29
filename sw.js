@@ -1,7 +1,7 @@
 'use strict';
 const base = self.registration.scope;
 const prefix = 'oraciones-movil:' + base + ':';
-const name = prefix + 'ba004b1defdff658';
+const name = prefix + '02d3ab59942023a4';
 const files = [
   './',
   'actualizaciones.js',
