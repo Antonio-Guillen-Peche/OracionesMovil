@@ -1,8 +1,8 @@
 'use strict';
 const base = self.registration.scope;
 const prefix = 'oraciones-react:' + base + ':';
-const name = prefix + '6b8eb6a9e3c7089f';
-const files = ["assets/index-C9bUXGle.css","assets/index-rJNDYRij.js","assets/manrope-B6Sd7_ZV.woff2","assets/oraciones-xK6qniqV.js","assets/react-CZZPUQ07.js","assets/signos-DiO99S2J.woff","azul-180.png","azul-192.png","azul-512.png","azul-maskable-512.png","./","manifest.webmanifest"];
+const name = prefix + 'fc7e009557c08e2a';
+const files = ["assets/index-C9bUXGle.css","assets/index-hOgZaz2o.js","assets/manrope-B6Sd7_ZV.woff2","assets/oraciones-xK6qniqV.js","assets/react-CZZPUQ07.js","assets/signos-DiO99S2J.woff","azul-180.png","azul-192.png","azul-512.png","azul-maskable-512.png","./","manifest.webmanifest"];
 const urls = files.map((f) => new URL(f, base).href);
 const versiones = gestionarVersiones(prefix, name, urls);
 async function install() {
