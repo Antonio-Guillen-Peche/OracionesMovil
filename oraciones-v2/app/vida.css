@@ -43,7 +43,7 @@
 .marcar[aria-pressed=true] span{background:var(--action);color:var(--on-action);border-color:transparent}
 .marcar[aria-pressed=true]+.vinculo{color:var(--soft);font-weight:560}
 .flechas{margin-left:auto;gap:0;flex:none}
-.flechas button:first-child{transform:rotate(180deg)}
+.flechas button:first-child .ico{transform:rotate(180deg)}
 :is(.diario,.personaliza) :is(.dorado,.suave){min-height:49px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.985em;font-weight:770;line-height:1.3;text-align:center;padding:11px 14px;border-radius:14px;border:1px solid transparent;letter-spacing:-.01em;overflow-wrap:anywhere}
 .diario .dorado{background:var(--action);color:var(--on-action)}
 .diario .suave{color:var(--ink);border:var(--borde);background:var(--card)}
@@ -126,8 +126,6 @@ html.orando .k-or h2{padding-inline:0}
 }
 @media(prefers-reduced-motion:no-preference){
  .diario button,.atajo,.momentos button,.marcar span{transition:background .16s ease,color .16s ease,opacity .16s ease}
- .diario button:active,.portada-nueva a:active{transform:scale(.987)}
- .flechas button:first-child:active{transform:rotate(180deg) scale(.96)}
  .contemplar,.atajos{animation:aparecer-vida .26s ease-out}
  @keyframes aparecer-vida{from{opacity:.25;transform:translateY(3px)}}
 }

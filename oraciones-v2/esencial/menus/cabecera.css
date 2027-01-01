@@ -93,5 +93,4 @@
   .em-cabecera .em-fila :is(a,button) {
     transition: transform .16s ease, color .2s, background-color .2s, opacity .15s;
   }
-  .em-cabecera .em-fila :is(a,button):active { transform: scale(.97); opacity: .74 }
 }
