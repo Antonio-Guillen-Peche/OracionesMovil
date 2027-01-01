@@ -221,7 +221,12 @@ export function abrirActualizaciones(opciones, alCerrar, preparada) {
       }
       vista.pintar('instalando');
       try {
-        await actualizacion.instalar();
+        await actualizacion.instalar().catch(async error => {
+          // Entre el aviso y la pulsación puede haber llegado otra versión: instalar esa.
+          const reciente = await comprobar(opciones).catch(() => null);
+          if (!reciente || reciente.clave === actualizacion.clave) throw error;
+          await reciente.instalar();
+        });
         location.reload();
       } catch {
         if (activa()) vista.pintar('falloInstalacion', buscar);
