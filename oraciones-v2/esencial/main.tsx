@@ -1,6 +1,7 @@
 import './lista.css';
 import { adaptarTeclado } from './Teclado';
 import '../app/borde-ios.js';
+import { seguirTemaSistema } from '../app/tema-sistema.js';
 import '../../lector.css';
 import '../../movil.css';
 import '../app/react.css';
@@ -89,9 +90,7 @@ function useOscuro() {
   const [oscuro, setOscuro] = useState(() => Boolean(consulta?.matches));
   useEffect(() => {
     if (!consulta) return;
-    const cambio = () => setOscuro(consulta.matches);
-    consulta.addEventListener('change', cambio);
-    return () => consulta.removeEventListener('change', cambio);
+    return seguirTemaSistema(setOscuro);
   }, [consulta]);
   return oscuro;
 }
