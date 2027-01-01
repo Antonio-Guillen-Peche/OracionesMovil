@@ -1,4 +1,4 @@
-# Libro de Oraciones 2.0.6
+# Libro de Oraciones 2.0.7
 
 [Abrir Libro de Oraciones](https://antonio-guillen-peche.github.io/OracionesMovil/v2/oraciones/)
 

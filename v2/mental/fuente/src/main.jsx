@@ -1,5 +1,6 @@
 import { adaptarTeclado } from './Teclado';
 import './borde-ios.js'
+import './arrastre.js'
 import { seguirTemaSistema } from './tema-sistema'
 import { prepararPantallas } from './arranque'
 import { configurarGestos } from './movil'
