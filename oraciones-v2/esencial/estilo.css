@@ -94,6 +94,21 @@ body:not(:has(.tabs[hidden]))::after {
 html body main#contenido,html body.home main#contenido {
   --edge:var(--borde-libro);max-width:var(--ancho);width:100%;padding-inline:var(--edge);
 }
+/* Las intenciones se desplazan dentro del marco del libro. El documento y la cabecera se quedan fijos. */
+html:has(main[data-intenciones]) {
+  overflow:hidden;overscroll-behavior:none;
+}
+body:has(main[data-intenciones]) {
+  position:fixed;inset:0;min-height:0;overflow:hidden;padding:0;
+}
+html body main#contenido[data-intenciones] {
+  position:fixed;inset:calc(var(--bar-height) + var(--em-desfase,0px)) 0 0;
+  margin:0 auto;padding-block-end:calc(96px + var(--pie));
+  overflow:auto;overscroll-behavior:contain;translate:none;
+}
+html[data-teclado-en-pagina] body main#contenido[data-intenciones] {
+  bottom:var(--em-inferior,0px);padding-block-end:12px;
+}
 #p-index.home {width:100%;padding:0;margin:0}
 :is(.hoy-libro,.barra-rezo) button {
   appearance:none;border:none;background:none;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;
@@ -303,6 +318,7 @@ nav.es-tabs a:active {transform:none;opacity:1}
 .diario :is(input,textarea):focus,#intenc .ifm input:focus,#p-buscar .sbox input:focus {border-color:var(--app)}
 #intenc .ifm input {margin-block:6px 12px}
 #intenc .ifm .ib {margin-top:9px}
+#intenc .ifm + .empty {margin-top:18px}
 #intenc .intro,.diario .ayuda {font-size:clamp(15px,.98rem,20px);color:var(--soft);line-height:1.47;letter-spacing:-.022em}
 #p-buscar .sbox {background:transparent;padding:0;margin:0 0 18px;border:0;box-shadow:none}
 #p-buscar .sbox .ico {color:var(--soft)}

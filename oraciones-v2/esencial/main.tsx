@@ -209,6 +209,16 @@ function App() {
   );
   useEffect(() => copias.iniciar(), [copias]);
   const { key, reading } = nav.current;
+  const contenido = useRef<HTMLElement>(null);
+  const posicionIntenciones = useRef(0);
+  useLayoutEffect(() => {
+    const pagina = contenido.current;
+    if (key !== 'intenciones' || !pagina) return;
+    pagina.scrollTop = posicionIntenciones.current;
+    const anotar = () => { posicionIntenciones.current = pagina.scrollTop; };
+    pagina.addEventListener('scroll', anotar, { passive: true });
+    return () => pagina.removeEventListener('scroll', anotar);
+  }, [key]);
   const copy = canCopy && !data.imported ? () => open('copy') : undefined;
   const puedeOrar=reading||key==='propia';
   useLayoutEffect(() => {
@@ -436,7 +446,7 @@ function App() {
         pantalla={apple ? {id:SCREEN_READER, equipo:apple} : undefined}
         prueba={voice.preview} probar={voice.player.testVoice}/>}
       <Contexto.Provider value={{data,guardar,ir:nav.go,aviso:notify}}>
-      <main id="contenido" tabIndex={-1}>
+      <main id="contenido" ref={contenido} data-intenciones={key === 'intenciones' ? '' : undefined} tabIndex={-1}>
         <Stars.Provider value={{ items: data.favorites, toggle: toggleFavorite }}>
           <section
             key={key+':'+recuperacion}
