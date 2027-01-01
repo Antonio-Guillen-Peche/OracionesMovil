@@ -18,8 +18,8 @@ export function porTiempo(diarias) {
   const orden = [...diarias].sort((a, b) => (a.duracion || Infinity) - (b.duracion || Infinity))
   const cortas = orden.filter((e) => e.duracion && e.duracion < LARGA)
   const largas = orden.filter((e) => !cortas.includes(e))
-  return cortas.length && largas.length
-    ? [{ nombre: 'Menos de 20 minutos', lista: cortas }, { nombre: 'Con más tiempo', lista: largas }]
+  return cortas.length && largas.length && orden.every((e) => e.duracion)
+    ? [{ nombre: 'Menos de 20 minutos', lista: cortas }, { nombre: 'Más de 20 minutos', lista: largas }]
     : [{ nombre: '', lista: orden }]
 }
 

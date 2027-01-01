@@ -1,4 +1,4 @@
-# Oración mental 2.2.0
+# Oración mental 2.2.1
 
 [Abrir Oración mental](https://antonio-guillen-peche.github.io/OracionesMovil/v2/mental/)
 
