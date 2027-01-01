@@ -28,7 +28,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 :root[data-tema='1'],
-:root[data-tema='2'][data-modo=noche] {
+/* Con :where no pesa más que los colores de esencial.css. */
+:root[data-tema='2']:where([data-modo=noche]) {
   --fondo: #111e2a;
   --texto: #f3f5fc;
   --suave: #b9c9d5;
