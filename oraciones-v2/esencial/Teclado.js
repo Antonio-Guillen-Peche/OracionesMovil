@@ -63,7 +63,8 @@ export function adaptarTeclado() {
     const area = campo.closest('.modal-content') || marco(campo);
     const limite = area?.getBoundingClientRect();
     const arriba = limite?.top ?? y + barra;
-    const abajo = limite?.bottom ?? y + alto;
+    // La página de intenciones continúa por detrás del teclado.
+    const abajo = Math.min(limite?.bottom ?? Infinity, y + alto);
     const r = campo.getBoundingClientRect();
     const margen = Math.max(0, Math.min(10, (abajo - arriba - r.height) / 2));
     const cambio = r.top < arriba + margen ? r.top - arriba - margen :

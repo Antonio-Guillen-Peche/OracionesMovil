@@ -106,8 +106,16 @@ html body main#contenido[data-intenciones] {
   margin:0 auto;padding-block-end:calc(96px + var(--pie));
   overflow:auto;overscroll-behavior:contain;translate:none;
 }
-html[data-teclado-en-pagina] body main#contenido[data-intenciones] {
-  bottom:var(--em-inferior,0px);padding-block-end:12px;
+/* El marco no cambia de tamaño con el teclado: el contenido pasa por detrás y este hueco final permite subirlo.
+   Al cerrar el teclado, el hueco se recoge poco a poco y la página baja con él. */
+main[data-intenciones]::after {
+  content:"";display:block;height:0;transition:height .5s cubic-bezier(.16,1,.3,1);
+}
+html[data-teclado-en-pagina] main[data-intenciones]::after {
+  height:max(0px,calc(var(--em-inferior,0px) - 84px - var(--pie)));transition:none;
+}
+@media(prefers-reduced-motion:reduce) {
+  main[data-intenciones]::after {transition:none}
 }
 #p-index.home {width:100%;padding:0;margin:0}
 :is(.hoy-libro,.barra-rezo) button {
