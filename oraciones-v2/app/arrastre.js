@@ -1,6 +1,6 @@
 // Con el teclado abierto, el iPhone mueve la ventana entera en vez de la lista y parece atascada.
 // Como en las apps del sistema: al arrastrar, el buscador suelta el teclado y la lista se desplaza.
-const esBuscador = e => e?.matches?.('input,textarea') &&
+const esBuscador = e => e?.matches?.('input,textarea') && !e.closest('campo-buscador') &&
   (e.type === 'search' || e.enterKeyHint === 'search' || !!e.closest('[role=search]'));
 let inicio = null;
 addEventListener('touchstart', e => {

@@ -33,10 +33,9 @@ export function Catalogo({ a, favoritas = false }) {
       </Vacio>
     )
   return (
-    <>
-      <div className="buscador">
-        <label className="texto">
-          <I n="buscar" size={20} />
+    <div data-buscador="">
+      <div className="buscador" data-buscador-campo="">
+        <campo-buscador>
           <input
             aria-label="Buscar por título, autor o tema"
             type="search"
@@ -49,7 +48,7 @@ export function Catalogo({ a, favoritas = false }) {
             value={filtro.texto}
             onChange={(e) => cambio({ texto: e.target.value })}
           />
-        </label>
+        </campo-buscador>
         <button
           className={'icono elegir-dia' + (filtro.fecha ? ' marcado' : '')}
           aria-label="Buscar por fecha"
@@ -74,6 +73,7 @@ export function Catalogo({ a, favoritas = false }) {
           {fechaLarga(filtro.fecha, true, true)} <I n="cerrar" size={16} />
         </button>
       )}
+      <div data-buscador-resultados="" aria-label="Meditaciones" role="region">
       <div className="titular resumen">
         <h2>
           <Cantidad numero={resultados.length} conTexto/> {resultados.length === 1 ? 'meditación' : 'meditaciones'}
@@ -102,7 +102,8 @@ export function Catalogo({ a, favoritas = false }) {
           Mostrar más
         </button>
       )}
-    </>
+      </div>
+    </div>
   )
 }
 export function MisNotas({ a }) {

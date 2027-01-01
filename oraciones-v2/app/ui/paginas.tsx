@@ -181,9 +181,8 @@ const Indice = memo(function Indice() {
 export function Buscar({ query, change }: { query: string; change: (q: string) => void }) {
   const term = useDeferredValue(fold(query));
   return (
-    <>
-      <div className="sbox">
-        <Icon name="search" />
+    <div data-buscador="">
+      <div data-buscador-campo="" role="search"><campo-buscador>
         <input
           type="search"
           id="q"
@@ -195,17 +194,16 @@ export function Buscar({ query, change }: { query: string; change: (q: string) =
           autoComplete="off"
           enterKeyHint="search"
           value={query}
-          onChange={(e) => {
-            change(e.target.value);
-            window.scrollTo(0, 0);
-          }}
+          onChange={(e) => change(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.currentTarget.blur();
           }}
         />
+      </campo-buscador></div>
+      <div data-buscador-resultados="" aria-label="Oraciones" role="region">
+        {term ? <Resultados term={term} /> : <Indice />}
       </div>
-      {term ? <Resultados term={term} /> : <Indice />}
-    </>
+    </div>
   );
 }
 
