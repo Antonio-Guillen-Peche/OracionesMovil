@@ -20,9 +20,8 @@ nav .indicador::before {
   :root {
     --curva: cubic-bezier(0.22, 0.75, 0.22, 1);
   }
-  .barra h1,
-  .marca {
-    animation: titulo 190ms ease-out;
+  .em-cabecera :is(.em-titulo, .em-marca) {
+    animation: fondo 260ms ease-out;
   }
   .mini,
   .sesion,

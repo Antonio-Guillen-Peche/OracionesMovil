@@ -99,7 +99,7 @@ function App() {
     adoptarPrefs(d.aspecto)
     fallar(false)
   }
-  const [ruta, poner] = useState(comienzo)
+  const [ruta, cambiarRuta] = useState(comienzo)
   const [modal, panel] = useState('')
   const [opcion, opciones] = useState(null)
   const [fallo, fallar] = useState(false)
@@ -254,11 +254,17 @@ function App() {
     document.title = vista === 'inicio' ? 'Oración mental' : titulo
     desplazar(ruta.y || 0)
   }, [ruta, vista, titulo])
-  usePaso(contenido, ruta, (desde, hasta) => {
+  const recordarPantalla = usePaso(contenido, ruta, (desde, hasta) => {
     if (desde.vista === hasta.vista && desde.id === hasta.id && desde.fecha === hasta.fecha) return null
-    if (!hasta.nivel && !desde.nivel) return 'tab'
-    return (hasta.nivel || 0) < (desde.nivel || 0) ? 'back' : 'forward'
+    const salto = (hasta.nivel || 0) - (desde.nivel || 0)
+    if (!salto) return 'tab'
+    if (salto > 0) return hasta.vista === 'player' ? 'open' : 'forward'
+    return desde.vista === 'player' ? 'close' : 'back'
   })
+  function poner(destino) {
+    recordarPantalla()
+    cambiarRuta(destino)
+  }
   useLayoutEffect(() => {
     const inicio = vista === 'inicio' && !ruta.fecha
     const alVolver = () => retroceso.retroceso(inicio, modal ? salirPanel : volver)

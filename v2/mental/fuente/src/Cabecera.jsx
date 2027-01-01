@@ -27,7 +27,7 @@ export function Cabecera({ clave, titulo, volver, aa, toggle, reloj, player, enU
       marca={portada && <><Vela /><span>Oración mental</span></>}
       volver={<Boton className="back" label={player ? 'Minimizar audio' : 'Volver'}
         n={player ? 'bajar' : 'volver'} size={24} onClick={volver} />}
-      titulo={<h1 className="em-titulo">{titulo}</h1>}
+      titulo={<h1 key={titulo} className="em-titulo">{titulo}</h1>}
       antesDeAa={portada && (
         <Boton label="Temporizador de oración" n="tiempo" size={22} onClick={reloj} aria-haspopup="dialog" />
       )}

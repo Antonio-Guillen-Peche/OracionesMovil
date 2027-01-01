@@ -173,19 +173,21 @@ dialog.em-hoja::backdrop {background:#1618230f;-webkit-backdrop-filter:none;back
   .em-menu .em-selector button {font-size:13px;padding:4px 2px}
   .em-menu .em-lista .em-fila {gap:9px;padding-inline:12px}
 }
+/* Cambio de pantalla: la anterior se desvanece y, casi a la vez, aparece la nueva, las dos hacia el mismo lado. */
+[data-em-paso] {animation:em-entrar 320ms cubic-bezier(.2,.7,.2,1) 90ms backwards}
+[data-em-sale] {
+  position:fixed;left:0;right:0;pointer-events:none;
+  animation:em-salir 120ms ease-out forwards;
+}
+@keyframes em-entrar {from {opacity:0;transform:translate3d(var(--em-x,0px),var(--em-y,0px),0)}}
+@keyframes em-salir {to {opacity:0;transform:translate3d(calc(var(--em-x,0px)*-.6),calc(var(--em-y,0px)*-.6),0)}}
 @media(prefers-reduced-motion:no-preference) {
-  /* Solo se anima el contenido nuevo. Otro toque funciona desde el primer fotograma. */
-  [data-em-paso] {
-    --em-x:0px;--em-y:0px;
-    animation:em-pantalla 340ms cubic-bezier(.22,.75,.22,1);
-  }
-  [data-em-paso="tab"] {--em-y:7px}
-  [data-em-paso="forward"] {--em-x:30px}
-  [data-em-paso="back"] {--em-x:-30px}
-  @keyframes em-pantalla {
-    from {opacity:0;transform:translate3d(var(--em-x),var(--em-y),0)}
-    to {opacity:1;transform:none}
-  }
+  /* Con «Reducir movimiento» queda solo el fundido. */
+  :is([data-em-paso="forward"],[data-em-sale="forward"]) {--em-x:44px}
+  :is([data-em-paso="back"],[data-em-sale="back"]) {--em-x:-44px}
+  /* El reproductor sube al abrirse y baja al cerrarse. */
+  [data-em-paso="open"] {--em-y:64px}
+  [data-em-sale="close"] {--em-y:-100px}
   nav .indicador.em-indicador {transition:transform 310ms cubic-bezier(.22,.75,.22,1)}
   nav .indicador.em-indicador::before {transition:width 310ms cubic-bezier(.22,.75,.22,1)}
   dialog.em-hoja[open] {animation:em-abrir .22s cubic-bezier(.22,.75,.22,1)}
