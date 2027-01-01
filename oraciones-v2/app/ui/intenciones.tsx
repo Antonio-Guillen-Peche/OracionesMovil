@@ -125,11 +125,7 @@ export function Intenciones({
           </p>
           <h2 className="lh">{edit ? 'Editar intención' : 'Añadir a alguien'}</h2>
         </>
-      ) : (
-        <Vacio section="intenciones" title="Tus intenciones">
-          Añade a las personas por las que quieres rezar cada día.
-        </Vacio>
-      )}
+      ) : null}
       <form className="ifm" autoComplete="off" onSubmit={submit}>
         <label>
           Nombre
@@ -170,6 +166,11 @@ export function Intenciones({
           )}
         </div>
       </form>
+      {!total && (
+        <Vacio section="intenciones" title="Tus intenciones">
+          Añade a las personas por las que quieres rezar cada día.
+        </Vacio>
+      )}
       <p className="intro">
         Tus intenciones y sus copias automáticas se guardan en este dispositivo.
       </p>

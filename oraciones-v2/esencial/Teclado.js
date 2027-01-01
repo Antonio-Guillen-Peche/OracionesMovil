@@ -16,6 +16,17 @@ export function adaptarTeclado() {
     return campo?.matches?.(editable) && !campo.readOnly;
   }
 
+  function marco(campo) {
+    return campo.closest('main[data-intenciones]');
+  }
+
+  function arribaEnPantalla(campo, pagina) {
+    const arriba = campo.getBoundingClientRect().top;
+    if (!pagina) return arriba;
+    const altura = document.getElementById('barra')?.offsetHeight ?? 0;
+    return arriba - pagina.getBoundingClientRect().top + altura;
+  }
+
   function quitar() {
     delete raiz.dataset.emTeclado;
     raiz.removeAttribute('data-teclado-en-pagina');
@@ -49,7 +60,7 @@ export function adaptarTeclado() {
   }
 
   function descubrirCampo(campo, dialogo, alto, y, barra) {
-    const area = campo.closest('.modal-content');
+    const area = campo.closest('.modal-content') || marco(campo);
     const limite = area?.getBoundingClientRect();
     const arriba = limite?.top ?? y + barra;
     const abajo = limite?.bottom ?? y + alto;
@@ -62,12 +73,16 @@ export function adaptarTeclado() {
   }
 
   function conservarPosicion(campo, alto, barra) {
-    const desplazamiento = window.scrollY - sesion.posicion;
+    const pagina = sesion.pagina;
+    const desplazamiento = (pagina?.scrollTop ?? window.scrollY) - sesion.posicion;
     // Si apenas cabe el teclado en horizontal, dejar que Safari descubra el campo.
     const cabe = sesion.arriba >= barra - 1 && sesion.arriba + campo.offsetHeight <= alto - 6;
     if (!cabe) return false;
     // La primera panorámica del teclado puede cambiar la página y la ventana visible por separado.
-    if (Math.abs(desplazamiento) > 1) window.scrollTo({ top: sesion.posicion, behavior: 'instant' });
+    if (Math.abs(desplazamiento) > 1) {
+      if (pagina) pagina.scrollTop = sesion.posicion;
+      else window.scrollTo({ top: sesion.posicion, behavior: 'instant' });
+    }
     return true;
   }
 
@@ -93,7 +108,7 @@ export function adaptarTeclado() {
     if (!alto || Math.abs(ventana.scale - 1) > 0.01) { quitar(); return; }
     const anclada = !dialogo && sesion.anclar && campo.isConnected && conservarPosicion(campo, alto, barra);
     const desfase = dialogo ? y : desfaseAsentado(sesion, y, alto);
-    if (anclada) raiz.style.setProperty('--em-pan-busqueda', desfase + 'px');
+    if (anclada && !sesion.pagina) raiz.style.setProperty('--em-pan-busqueda', desfase + 'px');
     else raiz.style.removeProperty('--em-pan-busqueda');
     if (!y && !recorte && !teclado) {
       quitar();
@@ -137,13 +152,14 @@ export function adaptarTeclado() {
 
   document.addEventListener('pointerdown', evento => {
     const campo = evento.target;
-    toque = evento.pointerType !== 'mouse' && escribe(campo) && !campo.closest('dialog')
-      ? {
-          campo, posicion: window.scrollY, arriba: campo.getBoundingClientRect().top,
-          margen: getComputedStyle(raiz).getPropertyValue('--top').trim(),
-          x: evento.clientX, y: evento.clientY, momento: evento.timeStamp,
-        }
-      : null;
+    toque = null;
+    if (evento.pointerType === 'mouse' || !escribe(campo) || campo.closest('dialog')) return;
+    const pagina = marco(campo);
+    toque = {
+      campo, posicion: pagina?.scrollTop ?? window.scrollY, arriba: arribaEnPantalla(campo, pagina),
+      margen: getComputedStyle(raiz).getPropertyValue('--top').trim(),
+      x: evento.clientX, y: evento.clientY, momento: evento.timeStamp,
+    };
   }, { capture: true, passive: true });
 
   document.addEventListener('pointerup', evento => {
@@ -157,6 +173,7 @@ export function adaptarTeclado() {
   document.addEventListener('focusin', evento => {
     if (!escribe(evento.target)) return;
     const campo = evento.target;
+    const pagina = marco(campo);
     const busqueda = campo.matches(campoDeBusqueda) && !campo.closest('dialog');
     const pulsado = toque?.campo === campo && evento.timeStamp - toque.momento < 1000;
     const anclar = !campo.closest('dialog') && (pulsado || matchMedia('(pointer:coarse)').matches);
@@ -170,9 +187,10 @@ export function adaptarTeclado() {
     } else if (!anclar) liberarBorde();
     sesion = {
       campo,
+      pagina,
       busqueda,
-      posicion: pulsado ? toque.posicion : window.scrollY,
-      arriba: pulsado ? toque.arriba : campo.getBoundingClientRect().top,
+      posicion: pulsado ? toque.posicion : pagina?.scrollTop ?? window.scrollY,
+      arriba: pulsado ? toque.arriba : arribaEnPantalla(campo, pagina),
       alto: Math.max(window.innerHeight, ventana.height),
       ancho: window.innerWidth,
       anclar,
