@@ -56,7 +56,8 @@
 .diario .rojo,.diario [role=alert]{color:var(--red)}
 .confirmar{border:var(--borde);padding:16px;background:var(--card);border-radius:16px;margin-top:16px}
 .confirmar .par{margin-top:10px}
-.lista-opciones{max-height:min(39dvh,350px);overflow-y:auto;overscroll-behavior:contain;border:var(--borde);border-radius:14px;background:var(--card);margin:10px 0}
+.elegir:not([popover]) .lista-opciones{max-height:min(39dvh,350px);overflow-y:auto;overscroll-behavior:contain}
+.lista-opciones{border:var(--borde);border-radius:14px;background:var(--card);margin:10px 0}
 .lista-opciones button{padding:11px 15px;display:flex;align-items:center;width:100%;text-align:left;justify-content:space-between;gap:10px;font-weight:665}
 .lista-opciones button+button{border-top:var(--borde)}
 .lista-opciones button>span+span{color:var(--accent);font-size:1.2em}
