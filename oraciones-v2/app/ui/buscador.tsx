@@ -73,7 +73,7 @@ export function Resultados({term}:{term:string}){
   return <div id="res" aria-live="polite">
     {mostrar.length?<><h2 className="lh">{mostrar.length} {mostrar.length===1?'resultado':'resultados'}</h2>
       <div className="list resultados">{mostrar.map(({titulo,href,capitulo,b,rango})=>
-        <a key={href} href={'#'+((rango===3||rango===5)&&b?b.href:href)} className="row">
+        <a key={href} href={'#'+((rango===3||rango===5)&&b?b.href:href)} className="row" draggable={false}>
           <span className="t">{resaltar(titulo,claves)}<small>{capitulo}</small>
           {b&&<span className="extracto">{resaltar(b.texto,claves,true)}</span>}</span><Icon name="chevron-right"/>
         </a>)}</div></>:<div className="vacia"><Icon name="search"/><h2>Sin resultados</h2><p>Busca por el título o con unas palabras de la oración.</p></div>}

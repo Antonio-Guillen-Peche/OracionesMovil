@@ -306,12 +306,18 @@ nav.es-tabs a:active {transform:none;opacity:1}
 #p-buscar .sbox {background:transparent;padding:0;margin:0 0 18px;border:0;box-shadow:none}
 #p-buscar .sbox .ico {color:var(--soft)}
 #p-buscar .sbox input {padding-left:46px;border-radius:26px}
-#p-buscar .list {background:none;box-shadow:none;border-radius:0}
-#p-buscar .list .row {padding-inline:0}
-#p-buscar .list .row::before {left:0}
+#p-buscar .list {background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:none}
+#p-buscar .list .row {padding-inline:16px;min-height:62px}
+#p-buscar .list .row::before {left:16px;right:16px}
 #p-buscar .azl {letter-spacing:-.04em;color:var(--app)}
 #p-buscar .letters {gap:4px}
 #p-buscar .letters a {border-radius:50%}
+.elegir .lista-opciones {max-height:min(350px,39dvh,var(--em-alto-lista,350px))}
+.diario .caja .linea:has(>a.vinculo:active) {background-color:var(--pulsacion)}
+body :is(main,dialog) :is(.diario .dorado,.em-menu .em-principal):enabled:active {
+  background-color:color-mix(in srgb,var(--app) 85%,var(--ink));
+  opacity:1;
+}
 .guia-rosario .contemplar h1 {letter-spacing:-.044em;text-align:left}
 .guia-rosario .rezar {border-radius:24px;background:var(--tint);border:0}
 .guia-rosario .rezar .paso {background:var(--card);color:var(--app)}

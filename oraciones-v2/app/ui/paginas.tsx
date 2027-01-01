@@ -74,7 +74,7 @@ function Row({
   symbol?: ReactNode;
 }) {
   return (
-    <a className={'row ' + extra} href={'#' + href}>
+    <a className={'row ' + extra} href={'#' + href} draggable={false}>
       {symbol && <span className="ic">{symbol}</span>}
       {number && <span className={'n' + (number === '✠' ? ' x' : '')}>{number}</span>}
       <span className="t">
@@ -182,7 +182,7 @@ export function Buscar({ query, change }: { query: string; change: (q: string) =
   const term = useDeferredValue(fold(query));
   return (
     <>
-      <div className="sbox">
+      <div className="sbox" role="search">
         <Icon name="search" />
         <input
           type="search"
@@ -195,12 +195,9 @@ export function Buscar({ query, change }: { query: string; change: (q: string) =
           autoComplete="off"
           enterKeyHint="search"
           value={query}
-          onChange={(e) => {
-            change(e.target.value);
-            window.scrollTo(0, 0);
-          }}
+          onChange={(e) => change(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') e.currentTarget.blur();
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.currentTarget.blur();
           }}
         />
       </div>

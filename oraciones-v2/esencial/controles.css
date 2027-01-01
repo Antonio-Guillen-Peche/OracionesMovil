@@ -1,0 +1,30 @@
+:root {
+  --pulsacion: color-mix(in srgb, var(--app) 8%, var(--card));
+}
+body :is(a[href], button, summary) {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+body :is(a[href], button, summary) :is(img, svg) {
+  -webkit-user-drag: none;
+}
+body :is(main, header, dialog) :is(a[href], button:enabled, summary):active {
+  transform: none;
+  opacity: 1;
+  background-color: var(--pulsacion);
+  transition-duration: 0s;
+}
+body :is(main, dialog) :is(a[href], button, summary):focus-visible {
+  outline: 2px solid var(--app);
+  outline-offset: -3px;
+}
+body :is(main, dialog) .em-menu .em-fondos button:enabled:active {
+  transform: none;
+  opacity: 1;
+  background-color: var(--pulsacion);
+}
+[data-lista-busqueda] {
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}

@@ -53,6 +53,8 @@ import { useVoice, Reproductor } from '../app/ui/voz';
 import { Instalar, useInstall } from '../app/ui/instalar';
 
 import './estilo.css';
+import './controles.css';
+import './gestos-controles.js';
 
 configurarGestos(window);
 titles.ajustes = 'Ajustes';
