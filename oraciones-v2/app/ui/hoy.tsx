@@ -1,4 +1,3 @@
-import { cerrarBuscador } from '../buscador.js';
 import { useState, useEffect, type ReactNode } from 'react';
 import { fold, formatDate } from '../../../utilidades.js';
 import { daily } from '../../../oraciones.js';
@@ -94,12 +93,12 @@ export function Elegir({omitir=[],soloLibro=false,alElegir}:{omitir?:string[];so
   const [q,set]=useState('');
   const opciones=[...new Set([...(soloLibro?[]:especiales),...data.vida.propias.map(o=>propia(o.id)),...data.favorites,...catalogo])]
     .filter(r=>!omitir.includes(r) && fold(nombre(r,data)+' '+(byHref.get(r)?.chapter||'')).includes(fold(q)));
-  return <div className="elegir" data-buscador="">
-    <div data-buscador-campo=""><input type="search" enterKeyHint="search" aria-label="Filtrar oraciones" value={q} onChange={e=>set(e.target.value)} placeholder="Buscar por título o capítulo" maxLength={120}/></div>
-    <div data-buscador-resultados="">{!opciones.length&&<p>No hay más coincidencias.</p>}
-    <div className="lista-opciones">{opciones.map(r=><button type="button" key={r} onClick={()=>{cerrarBuscador();alElegir(r)}}>
+  return <div className="elegir">
+    <input type="search" aria-label="Filtrar oraciones" value={q} onChange={e=>set(e.target.value)} placeholder="Buscar por título o capítulo" maxLength={120}/>
+    {!opciones.length&&<p>No hay más coincidencias.</p>}
+    <div className="lista-opciones">{opciones.map(r=><button type="button" key={r} onClick={()=>alElegir(r)}>
       <span>{nombre(r,data)}<small>{byHref.get(r)?.chapter||(r==='angelus'?'Ángelus o Regina Caeli según el tiempo litúrgico':r.startsWith('propia/')?'Oración propia':'')}</small></span><span aria-hidden="true">+</span>
-    </button>)}</div></div>
+    </button>)}</div>
   </div>;
 }
 export function Personalizar({turno}:{turno:number}){

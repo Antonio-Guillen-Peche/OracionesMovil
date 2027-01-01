@@ -794,6 +794,3 @@ dialog .titular h2 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-
-/* Los colores de esta app, con los nombres que usa buscador.css. */
-[data-buscador] { --paper: var(--fondo); --ink: var(--texto); }

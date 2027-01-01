@@ -1,9 +1,7 @@
 import './lista.css';
 import { adaptarTeclado } from './Teclado';
 import '../app/borde-ios.js';
-import '../app/buscador.css';
-import '../app/buscador.js';
-import '../app/desplazamiento.js';
+import '../app/arrastre.js';
 import { seguirTemaSistema } from '../app/tema-sistema.js';
 import '../../lector.css';
 import '../../movil.css';

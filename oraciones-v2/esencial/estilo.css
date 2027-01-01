@@ -303,8 +303,7 @@ nav.es-tabs a:active {transform:none;opacity:1}
 #intenc .ifm input {margin-block:6px 12px}
 #intenc .ifm .ib {margin-top:9px}
 #intenc .intro,.diario .ayuda {font-size:clamp(15px,.98rem,20px);color:var(--soft);line-height:1.47;letter-spacing:-.022em}
-#p-buscar .sbox {background:transparent;padding:0;border:0;box-shadow:none}
-#p-buscar :not([popover]) > .sbox {margin:0 0 18px}
+#p-buscar .sbox {background:transparent;padding:0;margin:0 0 18px;border:0;box-shadow:none}
 #p-buscar .sbox .ico {color:var(--soft)}
 #p-buscar .sbox input {padding-left:46px;border-radius:26px}
 #p-buscar .list {background:none;box-shadow:none;border-radius:0}

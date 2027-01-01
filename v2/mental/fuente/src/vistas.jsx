@@ -33,14 +33,17 @@ export function Catalogo({ a, favoritas = false }) {
       </Vacio>
     )
   return (
-    <div data-buscador="">
-      <div className="buscador" data-buscador-campo="">
+    <>
+      <div className="buscador">
         <label className="texto">
           <I n="buscar" size={20} />
           <input
             aria-label="Buscar por título, autor o tema"
             type="search"
             enterKeyHint="search"
+            onKeyDown={(evento) => {
+              if (evento.key === 'Enter' && !evento.nativeEvent.isComposing) evento.currentTarget.blur()
+            }}
             autoComplete="off"
             placeholder="Título, autor o tema"
             value={filtro.texto}
@@ -55,7 +58,6 @@ export function Catalogo({ a, favoritas = false }) {
           <I n="calendario" />
         </button>
       </div>
-      <div data-buscador-resultados="">
       <div className="filtros" role="group" aria-label="Canales de meditación">
         {[{ id: '', nombre: 'Todos' }, ...canales, { id: 'especial', nombre: 'Especiales' }].map((c) => (
           <button
@@ -100,8 +102,7 @@ export function Catalogo({ a, favoritas = false }) {
           Mostrar más
         </button>
       )}
-      </div>
-    </div>
+    </>
   )
 }
 export function MisNotas({ a }) {
