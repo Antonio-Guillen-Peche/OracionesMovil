@@ -10,7 +10,7 @@ export function adaptarTeclado() {
 
   const raiz = document.documentElement;
   let sesion = null, toque = null, cuadro = 0, altoAnterior = 0;
-  let revisar = false;
+  let revisar = false, esperaDesfase = 0, bordeAnterior;
 
   function escribe(campo) {
     return campo?.matches?.(editable) && !campo.readOnly;
@@ -18,9 +18,34 @@ export function adaptarTeclado() {
 
   function quitar() {
     delete raiz.dataset.emTeclado;
-    raiz.removeAttribute('data-teclado-busqueda');
+    raiz.removeAttribute('data-teclado-en-pagina');
     for (const nombre of propiedades) raiz.style.removeProperty(nombre);
     altoAnterior = 0;
+  }
+
+  function liberarBorde() {
+    if (bordeAnterior === undefined) return;
+    if (bordeAnterior) raiz.style.setProperty('--top', bordeAnterior);
+    else raiz.style.removeProperty('--top');
+    bordeAnterior = undefined;
+  }
+
+  function desfaseAsentado(sesionActual, y, alto) {
+    if (sesionActual.y === y && sesionActual.altoVisible === alto) return sesionActual.asentado;
+    sesionActual.y = y;
+    sesionActual.altoVisible = alto;
+    sesionActual.estable = false;
+    sesionActual.revelado = false;
+    clearTimeout(esperaDesfase);
+    if (!y) sesionActual.asentado = 0;
+    // Durante la transición iOS anuncia una posición intermedia antes de pintar la ventana.
+    esperaDesfase = setTimeout(() => {
+      if (sesion !== sesionActual) return;
+      sesion.asentado = y;
+      sesion.estable = true;
+      pedir();
+    }, 190);
+    return sesionActual.asentado;
   }
 
   function descubrirCampo(campo, dialogo, alto, y, barra) {
@@ -36,14 +61,14 @@ export function adaptarTeclado() {
     else if (cambio && !dialogo) window.scrollBy(0, cambio);
   }
 
-  function conservarPosicion(campo, alto, y, barra) {
+  function conservarPosicion(campo, alto, barra) {
     const desplazamiento = window.scrollY - sesion.posicion;
     // Si apenas cabe el teclado en horizontal, dejar que Safari descubra el campo.
     const cabe = sesion.arriba >= barra - 1 && sesion.arriba + campo.offsetHeight <= alto - 6;
-    if (!cabe) return raiz.style.removeProperty('--em-pan-busqueda');
-    raiz.style.setProperty('--em-pan-busqueda', y + 'px');
+    if (!cabe) return false;
     // La primera panorámica del teclado puede cambiar la página y la ventana visible por separado.
     if (Math.abs(desplazamiento) > 1) window.scrollTo({ top: sesion.posicion, behavior: 'instant' });
+    return true;
   }
 
   function ajustar() {
@@ -59,35 +84,46 @@ export function adaptarTeclado() {
       sesion.anclar = false;
       sesion.ancho = window.innerWidth;
       sesion.alto = window.innerHeight;
+      liberarBorde();
     }
     const teclado = Math.max(recorte, sesion.alto - alto) >= 80;
     const dialogo = document.querySelector('dialog[open]');
     const busqueda = sesion.busqueda && !dialogo;
     const barra = document.querySelector('header:is(.bar,#barra,.em-cabecera)')?.offsetHeight ?? 0;
     if (!alto || Math.abs(ventana.scale - 1) > 0.01) { quitar(); return; }
-    if (busqueda && sesion.anclar && campo.isConnected) conservarPosicion(campo, alto, y, barra);
+    const anclada = !dialogo && sesion.anclar && campo.isConnected && conservarPosicion(campo, alto, barra);
+    const desfase = dialogo ? y : desfaseAsentado(sesion, y, alto);
+    if (anclada) raiz.style.setProperty('--em-pan-busqueda', desfase + 'px');
     else raiz.style.removeProperty('--em-pan-busqueda');
     if (!y && !recorte && !teclado) {
       quitar();
-      if (!editando) sesion = null;
+      if (!editando) {
+        clearTimeout(esperaDesfase);
+        liberarBorde();
+        sesion = null;
+      }
       revisar = false;
       return;
     }
 
-    raiz.dataset.emTeclado = dialogo ? 'dialogo' : busqueda ? 'busqueda' : 'pagina';
-    raiz.toggleAttribute('data-teclado-busqueda', busqueda && teclado);
-    raiz.style.setProperty('--em-desfase', y + 'px');
+    raiz.dataset.emTeclado = dialogo ? 'dialogo' : 'pagina';
+    raiz.toggleAttribute('data-teclado-en-pagina', !dialogo && teclado);
+    raiz.style.setProperty('--em-desfase', desfase + 'px');
     raiz.style.setProperty('--em-visible', alto + 'px');
     raiz.style.setProperty('--em-inferior', Math.max(0, recorte - y) + 'px');
     raiz.style.setProperty('--em-barra', barra + 'px');
     const lista = busqueda && campo.closest('[role="search"]')?.querySelector('[data-lista-busqueda]');
     if (lista) {
-      const disponible = y + alto - lista.getBoundingClientRect().top - 8;
+      const disponible = desfase + alto - lista.getBoundingClientRect().top - 8;
       raiz.style.setProperty('--em-alto-lista', Math.max(50, Math.floor(disponible)) + 'px');
     }
 
-    if (!busqueda && editando && (revisar || !altoAnterior || alto < altoAnterior)) {
+    if (dialogo && editando && (revisar || !altoAnterior || alto < altoAnterior)) {
       descubrirCampo(campo, dialogo, alto, y, barra);
+    }
+    if (!dialogo && editando && !anclada && !sesion.manual && sesion.estable && !sesion.revelado) {
+      sesion.revelado = true;
+      descubrirCampo(campo, null, alto, desfase, barra);
     }
     revisar = false;
     altoAnterior = alto;
@@ -101,15 +137,37 @@ export function adaptarTeclado() {
 
   document.addEventListener('pointerdown', evento => {
     const campo = evento.target;
-    toque = evento.pointerType !== 'mouse' && campo?.matches?.(campoDeBusqueda)
-      ? { campo, posicion: window.scrollY, arriba: campo.getBoundingClientRect().top, momento: evento.timeStamp } : null;
+    toque = evento.pointerType !== 'mouse' && escribe(campo) && !campo.closest('dialog')
+      ? {
+          campo, posicion: window.scrollY, arriba: campo.getBoundingClientRect().top,
+          margen: getComputedStyle(raiz).getPropertyValue('--top').trim(),
+          x: evento.clientX, y: evento.clientY, momento: evento.timeStamp,
+        }
+      : null;
   }, { capture: true, passive: true });
+
+  document.addEventListener('pointerup', evento => {
+    if (evento.target !== toque?.campo || document.activeElement === toque.campo ||
+        evento.timeStamp - toque.momento > 500 ||
+        Math.hypot(evento.clientX - toque.x, evento.clientY - toque.y) > 8) return;
+    // El toque sigue llegando al campo y coloca el cursor donde toca el usuario.
+    toque.campo.focus({ preventScroll: true });
+  }, true);
 
   document.addEventListener('focusin', evento => {
     if (!escribe(evento.target)) return;
     const campo = evento.target;
-    const busqueda = campo.matches(campoDeBusqueda);
+    const busqueda = campo.matches(campoDeBusqueda) && !campo.closest('dialog');
     const pulsado = toque?.campo === campo && evento.timeStamp - toque.momento < 1000;
+    const anclar = !campo.closest('dialog') && (pulsado || matchMedia('(pointer:coarse)').matches);
+    clearTimeout(esperaDesfase);
+    if (anclar && bordeAnterior === undefined) {
+      const margen = pulsado ? toque.margen : getComputedStyle(raiz).getPropertyValue('--top').trim();
+      if (margen) {
+        bordeAnterior = raiz.style.getPropertyValue('--top');
+        raiz.style.setProperty('--top', margen);
+      }
+    } else if (!anclar) liberarBorde();
     sesion = {
       campo,
       busqueda,
@@ -117,16 +175,18 @@ export function adaptarTeclado() {
       arriba: pulsado ? toque.arriba : campo.getBoundingClientRect().top,
       alto: Math.max(window.innerHeight, ventana.height),
       ancho: window.innerWidth,
-      anclar: busqueda && (pulsado || matchMedia('(pointer:coarse)').matches),
+      anclar,
+      asentado: 0,
     };
     toque = null;
     pedir(evento);
   });
 
   function dejarMover(evento) {
-    if (!sesion?.anclar) return;
+    if (!sesion || sesion.manual) return;
     if (evento.target?.closest?.('[data-lista-busqueda],input,textarea')) return;
     sesion.anclar = false;
+    sesion.manual = true;
     pedir();
   }
   for (const tipo of ['touchmove', 'wheel']) document.addEventListener(tipo, dejarMover, { capture: true, passive: true });

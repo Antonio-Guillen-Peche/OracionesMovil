@@ -30,14 +30,14 @@ export function Intenciones({
     setName(record?.n || '');
     setReason(record?.i || '');
     setEdit(record?.id || '');
-    if (record) first.current?.focus();
+    if (record) first.current?.focus({ preventScroll: true });
   }
   function submit(e: FormEvent) {
     e.preventDefault();
     const n = name.trim(),
       i = reason.trim();
     if (!n) {
-      first.current?.focus();
+      first.current?.focus({ preventScroll: true });
       return;
     }
     const intentions = edit
@@ -142,9 +142,9 @@ export function Intenciones({
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                 e.preventDefault();
-                e.currentTarget.form?.querySelector<HTMLInputElement>('[name=i]')?.focus();
+                e.currentTarget.form?.querySelector<HTMLInputElement>('[name=i]')?.focus({ preventScroll: true });
               }
             }}
           />

@@ -5,8 +5,11 @@ body :is(a[href], button, summary) {
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 body :is(a[href], button, summary) :is(img, svg) {
+  -webkit-touch-callout: none;
   -webkit-user-drag: none;
 }
 body :is(main, header, dialog) :is(a[href], button:enabled, summary):active {

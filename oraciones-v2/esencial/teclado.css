@@ -4,14 +4,11 @@ html[data-em-teclado] body::before,
 html[data-em-teclado] header:is(.bar,#barra,.em-cabecera) {
   top:var(--em-desfase);
 }
-html[data-em-teclado="busqueda"] main {
+html[data-em-teclado="pagina"] main {
   translate:0 var(--em-pan-busqueda,0px);
 }
-html[data-em-teclado="busqueda"] main .sbox {
-  top:calc(var(--em-barra) + var(--em-desfase) - var(--em-pan-busqueda,0px));
-}
 html[data-em-teclado="pagina"] main .sbox {
-  top:calc(var(--em-desfase) + var(--em-barra));
+  top:calc(var(--em-barra) + var(--em-desfase) - var(--em-pan-busqueda,0px));
 }
 html[data-em-teclado="pagina"] :is(#root,#app)::after {
   content:"";
@@ -19,7 +16,7 @@ html[data-em-teclado="pagina"] :is(#root,#app)::after {
   height:var(--em-inferior);
   pointer-events:none;
 }
-html[data-em-teclado] :is(input,textarea):focus {
+html[data-em-teclado="dialogo"] :is(input,textarea):focus {
   font-size:max(16px,1em);
 }
 html[data-em-teclado] textarea:focus {
@@ -51,11 +48,9 @@ html[data-em-teclado="dialogo"] .modal-content {
 @media(min-width:650px) {
   html[data-em-teclado="dialogo"] dialog[open] {margin-block:auto}
 }
-html:is([data-em-teclado="pagina"],[data-em-teclado="busqueda"]) {overflow-anchor:none}
-html[data-em-teclado="pagina"] body {
-  padding-top:calc(var(--em-barra) + var(--em-desfase));
-}
-html[data-teclado-busqueda] :is(.tabs,.reproductor),
-html[data-teclado-busqueda] body::after {
+html[data-em-teclado="pagina"] {overflow-anchor:none}
+html[data-teclado-en-pagina] {overscroll-behavior-y:none}
+html[data-teclado-en-pagina] :is(.tabs,.reproductor),
+html[data-teclado-en-pagina] body::after {
   visibility:hidden;
 }

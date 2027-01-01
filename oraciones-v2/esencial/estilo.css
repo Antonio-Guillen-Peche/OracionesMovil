@@ -293,6 +293,7 @@ nav.es-tabs a:active {transform:none;opacity:1}
 #intenc .ilist {background:transparent;box-shadow:none;border-radius:0}
 #intenc .ilist .row {padding-inline:0}
 #intenc .ilist .row::before {left:34px}
+#intenc .ilist .row:has(>button:active) {background-color:var(--pulsacion)}
 #intenc .ifm {background:none;box-shadow:none;border:0;padding:0}
 #intenc .ifm label {font-weight:700;font-size:clamp(15px,.97rem,19px)}
 .diario :is(input,textarea),#intenc .ifm input,#p-buscar .sbox input {
