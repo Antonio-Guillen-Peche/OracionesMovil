@@ -56,6 +56,11 @@ button,input,textarea { letter-spacing:inherit }
 main { padding-block:22px }
 main:is([data-vista=inicio],[data-vista=dia]) { padding-top:clamp(10px,2.2dvh,22px) }
 main.detalle { padding-top:22px }
+/* Ajustes, igual que en las demás apps: el grupo ya trae su margen y el fondo es un degradado liso. */
+main[data-vista=ajustes] { padding-top:0 }
+:root:root:has(main[data-vista=ajustes]) {
+  --luz:linear-gradient(to bottom,var(--cielo) calc(var(--seguro) + 4px),transparent calc(var(--seguro) + 242px));
+}
 :is(h2,h3,strong) { font-weight:740 }
 .fuente { font-size:1.02rem;line-height:1.35; color:var(--verde);font-weight:660;letter-spacing:-.022em }
 .intro-serie h2 {

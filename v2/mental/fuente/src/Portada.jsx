@@ -52,9 +52,13 @@ export function Inicio({ a }) {
   const { diarias, anteriores } = useMemo(() => diaEnPortada(lista,fecha),[lista,fecha])
   const faltan = canales.filter(canal => !diarias.some(e => e.canal === canal.id))
   const [reciente, avisar] = useState(false)
+  // Al volver a la app se busca en silencio: el botón solo gira si se pulsa.
+  const [girando, girar] = useState(false)
   const calendario = () => a.panel('calendario')
   async function recargar() {
+    girar(true)
     await c.actualizar(true)
+    girar(false)
     avisar(true)
     setTimeout(() => avisar(false), 1800)
   }
@@ -77,7 +81,7 @@ export function Inicio({ a }) {
         <div className="titulo-lista">
           <h2 id="nombre-dia">{esHoy ? 'Meditaciones de hoy' : 'Meditaciones del día'}</h2>
           {esHoy ? (
-            <Boton className={c.pendiente ? 'gira' : ''} disabled={c.pendiente}
+            <Boton className={girando ? 'gira' : ''} disabled={girando}
               label="Actualizar meditaciones" size={20} onClick={recargar}
               n={reciente && !c.fallos.length ? 'listo' : 'renovar'}/>
           ) : <button className="enlace" onClick={() => a.verDia(c.fecha)}>Hoy</button>}

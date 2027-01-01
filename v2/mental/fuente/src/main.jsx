@@ -1,5 +1,6 @@
 import { adaptarTeclado } from './Teclado';
 import './borde-ios.js'
+import { seguirTemaSistema } from './tema-sistema'
 import { prepararPantallas } from './arranque'
 import { configurarGestos } from './movil'
 import { crearRetroceso, entrar, sinReproductor } from './navegacion'
@@ -222,8 +223,7 @@ function App() {
       if (borde) document.querySelector('meta[name=theme-color]').content = borde
     }
     adaptar()
-    tema.addEventListener('change', adaptar)
-    return () => tema.removeEventListener('change', adaptar)
+    return seguirTemaSistema(adaptar)
   }, [prefs])
   // Reservar el tamaño real de las barras antes de recuperar la lectura.
   // El temporizador, el minirreproductor y el área segura pueden cambiarlo.
