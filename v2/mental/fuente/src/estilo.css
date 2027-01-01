@@ -90,9 +90,6 @@ html[data-em-teclado="pagina"] body {
 :root[data-em-teclado="pagina"] .sesion {
   display: none;
 }
-:root[data-em-teclado="pagina"] main {
-  padding-block: 10px 24px;
-}
 :root[data-em-teclado="pagina"] .editor textarea {
   height: clamp(100px, calc(var(--em-visible) - 235px), 350px);
   min-height: 84px;
