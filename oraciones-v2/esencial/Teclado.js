@@ -30,6 +30,7 @@ export function adaptarTeclado() {
   function quitar() {
     delete raiz.dataset.emTeclado;
     raiz.removeAttribute('data-teclado-en-pagina');
+    raiz.removeAttribute('data-campo-tapado');
     for (const nombre of propiedades) raiz.style.removeProperty(nombre);
     altoAnterior = 0;
   }
@@ -73,12 +74,15 @@ export function adaptarTeclado() {
     else if (cambio && !dialogo) window.scrollBy(0, cambio);
   }
 
+  function seVeEntero(campo, alto, barra) {
+    return sesion.arriba >= barra - 1 && sesion.arriba + campo.offsetHeight <= alto - 6;
+  }
+
   function conservarPosicion(campo, alto, barra) {
     const pagina = sesion.pagina;
     const desplazamiento = (pagina?.scrollTop ?? window.scrollY) - sesion.posicion;
     // Si apenas cabe el teclado en horizontal, dejar que Safari descubra el campo.
-    const cabe = sesion.arriba >= barra - 1 && sesion.arriba + campo.offsetHeight <= alto - 6;
-    if (!cabe) return false;
+    if (!seVeEntero(campo, alto, barra)) return false;
     // La primera panorámica del teclado puede cambiar la página y la ventana visible por separado.
     if (Math.abs(desplazamiento) > 1) {
       if (pagina) pagina.scrollTop = sesion.posicion;
@@ -102,7 +106,8 @@ export function adaptarTeclado() {
       sesion.alto = window.innerHeight;
       liberarBorde();
     }
-    const teclado = Math.max(recorte, sesion.alto - alto) >= 80;
+    // Sin un campo en edición no hay teclado, aunque iOS tarde en dar la altura nueva si la página se está moviendo.
+    const teclado = editando && Math.max(recorte, sesion.alto - alto) >= 80;
     const dialogo = document.querySelector('dialog[open]');
     const busqueda = sesion.busqueda && !dialogo;
     const barra = document.querySelector('header:is(.bar,#barra,.em-cabecera)')?.offsetHeight ?? 0;
@@ -124,9 +129,10 @@ export function adaptarTeclado() {
 
     raiz.dataset.emTeclado = dialogo ? 'dialogo' : 'pagina';
     raiz.toggleAttribute('data-teclado-en-pagina', !dialogo && teclado);
+    raiz.toggleAttribute('data-campo-tapado', !dialogo && teclado && !seVeEntero(campo, alto, barra));
     raiz.style.setProperty('--em-desfase', desfase + 'px');
     raiz.style.setProperty('--em-visible', alto + 'px');
-    raiz.style.setProperty('--em-inferior', Math.max(0, recorte - y) + 'px');
+    raiz.style.setProperty('--em-inferior', (editando ? Math.max(0, recorte - y) : 0) + 'px');
     raiz.style.setProperty('--em-barra', barra + 'px');
     const lista = busqueda && campo.closest('[role="search"]')?.querySelector('[data-lista-busqueda]');
     if (lista) {
