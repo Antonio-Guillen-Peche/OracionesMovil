@@ -225,6 +225,8 @@ dialog::backdrop {background:#0b141a49}
   border:1px solid var(--linea)
 }
 .meditacion+.meditacion {margin-top:11px}
+.por-tiempo h3 {color:var(--suave);font-size:.9rem;font-weight:670;margin:4px 0 9px}
+.por-tiempo+.por-tiempo h3 {margin-top:22px}
 .meditacion .favorita {color:var(--suave)}
 .meditacion .favorita[aria-pressed=true] {color:var(--verde)}
 .meditacion .favorita svg {width:22px}

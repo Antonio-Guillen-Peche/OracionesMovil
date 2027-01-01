@@ -52,6 +52,7 @@ export function episodio(id, e) {
     audio: u.href,
     origen: 'https://podcasts.apple.com/es/podcast/id' + c.coleccion + '?i=' + num,
     temas: e.temas,
+    ...(typeof e.predicador === 'string' && e.predicador && { predicador: e.predicador.slice(0, 120) }),
   }
 }
 export function validarCopia(d) {

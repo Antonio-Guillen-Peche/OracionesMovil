@@ -42,7 +42,7 @@ test('Las especiales muestran el título de la colección y las diarias mantiene
 
 test('Las especiales se buscan por serie, autor o título junto a los canales diarios', () => {
   assert.equal(autor('especial').nombre, 'Opus Dei')
-  assert.deepEqual(canales.map(c => c.id), ['diez', 'brage', 'palabra'])
+  assert.deepEqual(canales.map(c => c.id), ['diez', 'brage', 'palabra', 'rezar'])
   assert.deepEqual(buscar([...inicial, ...pistas], { canal: 'especial' }), pistas)
   assert.equal(buscar(pistas, { texto: 'OPUS DEI adviento' }).length, 26)
   assert.deepEqual(buscar(pistas, { texto: 'solemnidad jose' }), [pistas[7]])

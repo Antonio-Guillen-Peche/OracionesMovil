@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react'
 import { canales, dia, fechaLarga, reloj, tituloFuente } from './canales'
 import { especiales, pistas } from './especiales'
 import { Cantidad, Favorito } from './Colecciones'
-import { diaEnPortada, pendientes } from './escucha'
+import { diaEnPortada, pendientes, porTiempo } from './escucha'
+import { cabeceraAudio } from './reproductor'
 import { I, Boton } from './iconos'
 
 function Meditacion({ e, a }) {
   const { p } = a
+  const { titulo, referencia } = cabeceraAudio(e)
   const actual = p.episodio?.id === e.id
   const suena = actual && p.activo
   const total = (actual && p.duracion) || e.duracion
@@ -29,10 +31,10 @@ function Meditacion({ e, a }) {
         </span>
         <span className="datos">
           <span className="canal-dia">{tituloFuente(e)}</span>
-          <strong>{e.titulo}</strong>
+          <strong>{titulo}</strong>
           <small>
             <I n="reloj" size={14}/>
-            {seguir ? reloj(tiempo) + ' / ' : ''}{total ? reloj(total) : 'Audio'}
+            {seguir ? reloj(tiempo) + ' / ' : ''}{total ? reloj(total) : 'Audio'}{referencia && ' · ' + referencia}
             {!!a.notas[e.id] && <I n="nota" size={14}/>}
           </small>
         </span>
@@ -80,7 +82,12 @@ export function Inicio({ a }) {
               n={reciente && !c.fallos.length ? 'listo' : 'renovar'}/>
           ) : <button className="enlace" onClick={() => a.verDia(c.fecha)}>Hoy</button>}
         </div>
-        {diarias.map(e => <Meditacion e={e} key={e.id} a={a}/>)}
+        {porTiempo(diarias).map(({ nombre, lista: grupo }) => (
+          <div className="por-tiempo" key={nombre}>
+            {nombre && <h3>{nombre}</h3>}
+            {grupo.map(e => <Meditacion e={e} key={e.id} a={a}/>)}
+          </div>
+        ))}
         {c.fallos.length > 0 ? (
           <p role="status" className="aviso">
             {navigator.onLine ? 'No se pudo actualizar ' + c.fallos.join(' ni ') + '. Puedes usar el catálogo guardado.' :
@@ -88,10 +95,15 @@ export function Inicio({ a }) {
           </p>
         ) : !diarias.length ? (
           <p className="sin-audio" role="status">{c.pendiente ? 'Buscando meditaciones…' : 'Aún no hay meditaciones para este día.'}</p>
-        ) : !c.pendiente && faltan.map(canal =>
-          <p className="sin-audio" key={canal.id}>
+        ) : !c.pendiente && !!faltan.length && (
+          <p className="sin-audio">
             {esHoy ? 'Aún no hay audio de ' : 'Ese día no hay audio de '}
-            <button onClick={() => a.buscar(canal.id)}>{canal.nombre}</button>.
+            {faltan.map((canal, i) => (
+              <span key={canal.id}>
+                {i > 0 && (i === faltan.length - 1 ? ' ni de ' : ', ')}
+                <button onClick={() => a.buscar(canal.id)}>{canal.nombre}</button>
+              </span>
+            ))}.
           </p>
         )}
       </section>

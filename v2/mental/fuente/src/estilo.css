@@ -380,7 +380,7 @@ nav button > *,
   margin: 14px 0 0;
 }
 @media (min-width: 34rem) {
-  .filtros { grid-template-columns: auto auto auto auto; }
+  .filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .filtros button {
   height: 100%;

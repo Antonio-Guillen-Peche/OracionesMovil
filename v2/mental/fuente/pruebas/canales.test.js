@@ -1,10 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { canales, episodios, combinar, buscar, reloj, tituloFuente } from '../src/canales.js'
+import { porTiempo } from '../src/escucha.js'
 import { iniciar, restante, pausa } from '../src/tiempo.js'
 import inicial from '../src/inicial.json' with { type: 'json' }
 
-const [diez, brage, palabra] = canales
+const [diez, brage, palabra, rezar] = canales
 function crear(c = brage, otros = {}) {
   return {
     kind: 'podcast-episode',
@@ -80,8 +81,32 @@ test('Palabra de Vida conserva la fecha y puede buscarse por canal y predicador'
   assert.deepEqual(buscar([m], { texto: 'higueras salvador', canal: 'palabra' }), [m])
   assert.deepEqual(buscar([m], { canal: 'brage' }), [])
 })
+test('Rezar Hoy separa título, sacerdote y tema, y pasa la del domingo a su día', () => {
+  const caso = (trackName, releaseDate = '2027-01-01T01:00:00Z') => {
+    const [m] = lista(rezar, crear(rezar, { trackName, releaseDate, trackTimeMillis: 434000,
+      description: 'Meditaciones y reflexiones para hacer la oración' }))
+    return [m.titulo, tituloFuente(m), m.temas, m.fecha]
+  }
+  assert.deepEqual(caso('Rezar Hoy - El primer paso (Feliz Año Nuevo). By D. Albert Penella (PAZ-VALENTÍA)'),
+    ['El primer paso (Feliz Año Nuevo)', 'Rezar Hoy · D. Albert Penella', ['Paz', 'Valentía'], '2027-01-01'])
+  assert.deepEqual(caso('Rezar Hoy - KIDS: Cuesta llegar a Belén. By D. Jorge Llop (ESPECIAL KIDS, 8-12 años)').slice(0, 2),
+    ['Cuesta llegar a Belén', 'Rezar Hoy para niños · D. Jorge Llop'])
+  assert.deepEqual(caso('Jóvenes Católicos - Mirada a lo alto. By D. José Juan Hernández Déniz (DOMINGO)', '2026-12-26T20:59:58Z'),
+    ['Mirada a lo alto', 'Rezar Hoy · D. José Juan Hernández Déniz', ['Domingo'], '2026-12-27'])
+  assert.deepEqual(caso('Rezar Hoy - Especial de Nochebuena - Vamos a Belén. Equipo de sacerdotes (NAVIDAD)', '2026-12-24T14:00:00Z'),
+    ['Especial de Nochebuena - Vamos a Belén', 'Rezar Hoy · Equipo de sacerdotes', ['Navidad'], '2026-12-24'])
+  assert.deepEqual(caso('Rezar Hoy – Novena de Navidad (día 9): Es Cristo que pasa. By D. Mariano Almela (NAVIDAD)').slice(0, 2),
+    ['Novena de Navidad (día 9): Es Cristo que pasa', 'Rezar Hoy · D. Mariano Almela'])
+  assert.equal(caso('Rezar Hoy – Den gracias al Señor... By P. Miguel Ángel Vassallo (ACCIÓN DE GRACIAS)')[0], 'Den gracias al Señor...')
+  assert.equal(caso('Rezar Hoy - Sin más datos')[1], 'Rezar Hoy')
+})
+test('La portada ordena por duración y separa las largas', () => {
+  const d = [1810, 434, 612, 205].map((duracion, id) => ({ id, duracion }))
+  assert.deepEqual(porTiempo(d).map((g) => g.lista.map((e) => e.duracion)), [[205, 434, 612], [1810]])
+  assert.equal(porTiempo(d.slice(1)).length, 1)
+})
 test('La instalación incluye los tres canales diarios sin audios ni datos personales', () => {
-  for (const c of canales) {
+  for (const c of [diez, brage, palabra]) {
     const grupo = inicial.filter((e) => e.canal === c.id)
     assert.ok(grupo.length >= 7)
     for (const e of grupo) {

@@ -22,14 +22,24 @@ export const canales = [
     web: 'https://smcana.es/palabra-de-vida/',
     host: 'www.ivoox.com',
   },
+  {
+    id: 'rezar',
+    nombre: 'Rezar Hoy',
+    coleccion: 1511179220,
+    web: 'https://www.jovenescatolicos.es/',
+    host: 'anchor.fm',
+  },
 ]
+const infantil = 'Para niños'
 const especiales = { id: 'especial', nombre: 'Opus Dei', host: 'feeds.soundcloud.com' }
 const ordenCanales = new Map(canales.map((canal, posicion) => [canal.id, posicion]))
 export const autor = (id) => (id === especiales.id ? especiales : canales.find((c) => c.id === id))
 export function tituloFuente(e) {
   if (e.coleccion) return e.coleccion
   const canal = autor(e.canal)
-  return canal.predicador ? canal.nombre + ' · ' + canal.predicador : canal.nombre
+  const nombre = canal.nombre + (canal.id === 'rezar' && e.temas?.includes(infantil) ? ' para niños' : '')
+  const predicador = e.predicador || canal.predicador
+  return predicador ? nombre + ' · ' + predicador : nombre
 }
 export const urlCatalogo = (canal) =>
   'https://itunes.apple.com/lookup?id=' +
@@ -115,6 +125,24 @@ function etiquetas(titulo, descripcion) {
   const contexto = clave(titulo + ' ' + (descripcion || '').slice(0, 350))
   return Object.keys(temas).filter((tema) => temas[tema].test(contexto))
 }
+// «Rezar Hoy - Título. By D. Nombre (TEMA)» reúne en una línea cuatro datos distintos.
+export function fichaRezar(original) {
+  let titulo = original.normalize('NFC').replace(/^\s*(?:reza[re] hoy|j[oó]venes cat[oó]licos)\s*[-–—:]\s*/i, '')
+  let predicador = ''
+  const temas = []
+  const m = /^(.*?)\s+(?:by\s+([^()]+?)|(equipo de sacerdotes)[^()]*?)\s*(?:\(([^()]*)\))?\s*$/i.exec(titulo)
+  if (m) {
+    titulo = m[1]
+    predicador = (m[2] || m[3]).replace(/[.\s]+$/, '')
+    for (const parte of (m[4] || '').split(/\s*[-–,/]\s*/)) {
+      const t = parte.trim()
+      if (/^\p{L}[\p{L} ]+$/u.test(t) && t === t.toUpperCase() && !/KIDS/.test(t))
+        temas.push(t[0] + t.slice(1).toLowerCase())
+    }
+  }
+  if (/\bKIDS\b/.test(original)) temas.push(infantil)
+  return { titulo: titulo.replace(/^KIDS\s*[:–-]\s*/, ''), predicador, temas }
+}
 export function episodios(canal, datos) {
   const resultado = []
   for (const e of datos?.results || []) {
@@ -141,14 +169,25 @@ export function episodios(canal, datos) {
     }
     if (audio.protocol !== 'https:' || audio.host !== canal.host || audio.username || audio.password)
       continue
-    const titulo = tituloLimpio(e.trackName)
+    const ficha = canal.id === 'rezar' ? fichaRezar(e.trackName) : null
+    const titulo = tituloLimpio(ficha ? ficha.titulo : e.trackName)
     if (!titulo) continue
-    const fecha = diaEpisodio(e.trackName, e.releaseDate)
+    let fecha = diaEpisodio(e.trackName, e.releaseDate)
+    // La meditación del domingo sale la tarde del sábado.
+    if (ficha?.temas.includes('Domingo') && dia(fecha).getDay() === 6) {
+      const d = dia(fecha)
+      d.setDate(d.getDate() + 1)
+      fecha = fechaLocal(d)
+    }
     const id = canal.id + '-' + e.trackId
     const duracion = Math.round(Number(e.trackTimeMillis) / 1000) || 0
-    const temas = etiquetas(titulo, e.shortDescription || e.description)
+    // En Rezar Hoy la descripción es la misma siempre: el tema va en el título.
+    const temas = ficha
+      ? [...new Set([...ficha.temas, ...etiquetas(titulo + ' ' + ficha.temas.join(' '))])]
+      : etiquetas(titulo, e.shortDescription || e.description)
     const origen = 'https://podcasts.apple.com/es/podcast/id' + canal.coleccion + '?i=' + e.trackId
-    resultado.push({ id, canal: canal.id, fecha, titulo, duracion, audio: audio.href, origen, temas })
+    resultado.push({ id, canal: canal.id, fecha, titulo, duracion, audio: audio.href, origen, temas,
+      ...(ficha?.predicador && { predicador: ficha.predicador }) })
   }
   return resultado
 }
@@ -166,7 +205,7 @@ export function buscar(lista, { texto = '', canal = '', fecha = '' }) {
     if ((canal && e.canal !== canal) || (fecha && e.fecha !== fecha)) return false
     const fuente = autor(e.canal)
     const contenido = clave(
-      [e.titulo, fuente.nombre, fuente.predicador, ...e.temas,
+      [e.titulo, fuente.nombre, fuente.predicador, e.predicador, ...e.temas,
         e.fecha && fechaLarga(e.fecha, true, true), e.fecha].join(' '),
     )
     return palabras.every((p) => contenido.includes(p))

@@ -12,6 +12,17 @@ export function siguienteEn(lista, e) {
   return { anterior: lista[i-1], siguiente: lista[i+1] }
 }
 
+// Primero lo más corto. Solo se separan en dos grupos si hay de los dos.
+const LARGA = 20 * 60
+export function porTiempo(diarias) {
+  const orden = [...diarias].sort((a, b) => (a.duracion || Infinity) - (b.duracion || Infinity))
+  const cortas = orden.filter((e) => e.duracion && e.duracion < LARGA)
+  const largas = orden.filter((e) => !cortas.includes(e))
+  return cortas.length && largas.length
+    ? [{ nombre: 'Menos de 20 minutos', lista: cortas }, { nombre: 'Con más tiempo', lista: largas }]
+    : [{ nombre: '', lista: orden }]
+}
+
 // El catálogo llega en orden cronológico inverso. La fecha decide la
 // portada, incluso si hay un audio activo de otro día o una serie especial.
 export function diaEnPortada(lista, fecha) {
