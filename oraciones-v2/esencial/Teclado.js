@@ -194,7 +194,8 @@ export function adaptarTeclado() {
       alto: Math.max(window.innerHeight, ventana.height),
       ancho: window.innerWidth,
       anclar,
-      asentado: 0,
+      // Al pasar de un campo a otro el teclado sigue abierto y la ventana, desplazada.
+      asentado: sesion?.asentado ?? 0,
     };
     toque = null;
     pedir(evento);
