@@ -1,26 +1,28 @@
-// Con el teclado abierto, el iPhone mueve la ventana entera en vez de la lista y parece atascada.
-// Como en las apps del sistema: al arrastrar, el buscador o el formulario de intenciones suelta el teclado.
-const cierraAlArrastrar = e => e?.matches?.('input,textarea') &&
-  (e.type === 'search' || e.enterKeyHint === 'search' || !!e.closest('[role=search],main[data-intenciones]'));
+// Como en otras apps del sistema, al arrastrar la página se cierra el teclado.
+const cierraAlArrastrar = e => !!e?.matches?.('input,textarea') && !!e.closest('#contenido,[role=search]');
 let inicio = null;
 addEventListener('touchstart', e => {
   const campo = document.activeElement, t = e.touches[0];
   const enLista = e.target?.closest?.('[data-lista-busqueda]');
-  inicio = e.touches.length === 1 && cierraAlArrastrar(campo) && !enLista ? { x: t.clientX, y: t.clientY, dentro: e.target === campo } : null;
+  inicio = e.touches.length === 1 && cierraAlArrastrar(campo) && !enLista ? {
+    x: t.clientX, y: t.clientY, momento: e.timeStamp, dentro: e.target === campo,
+    textoLargo: e.target === campo && campo.scrollHeight > campo.clientHeight + 1,
+  } : null;
 }, { capture: true, passive: true });
 addEventListener('touchmove', e => {
   if (!inicio) return;
   const t = e.touches[0], dx = Math.abs(t.clientX - inicio.x), dy = Math.abs(t.clientY - inicio.y);
   if (Math.max(dx, dy) < 9) return;
-  // El campo y las sugerencias conservan su propio desplazamiento.
-  const cerrar = dy > dx && !inicio.dentro;
+  // Las sugerencias y un texto largo conservan su propio desplazamiento. Mantener pulsado el campo mueve el cursor.
+  const moviendoCursor = inicio.dentro && e.timeStamp - inicio.momento > 350;
+  const cerrar = dy > dx && !inicio.textoLargo && !moviendoCursor;
   inicio = null;
   if (cerrar && cierraAlArrastrar(document.activeElement)) document.activeElement.blur();
 }, { capture: true, passive: true });
 
-// Con una ventana o un buscador abiertos, la página de detrás no se mueve. Tampoco la ventana en intenciones. El iPhone le pasa
+// Con una ventana o un buscador abiertos, la página de detrás no se mueve. El iPhone le pasa
 // el gesto cuando lo que se toca no puede desplazarse más en ese sentido.
-const CAPAS = 'dialog[open],.pantalla-busqueda,.bq-activa,#misal,main[data-intenciones]';
+const CAPAS = 'dialog[open],.pantalla-busqueda,.bq-activa,#misal';
 const capaAbierta = nodo => {
   const capas = [...document.querySelectorAll(CAPAS)].filter(c => c.getClientRects().length);
   // La última ventana modal queda por encima de todo lo demás.

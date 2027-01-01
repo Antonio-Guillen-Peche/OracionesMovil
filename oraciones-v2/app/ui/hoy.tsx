@@ -1,3 +1,4 @@
+import { alInicio } from '../pagina';
 import { useState, useEffect, type ReactNode } from 'react';
 import { fold, formatDate } from '../../../utilidades.js';
 import { daily } from '../../../oraciones.js';
@@ -119,7 +120,7 @@ export function Personalizar({turno}:{turno:number}){
       <Ordenar indice={i} total={seleccion.length} nombre={nombre(r,data)} onMove={delta=>cambiar(mover(seleccion,i,delta))} onRemove={()=>cambiar(seleccion.filter(v=>v!==r))}/></div>)}</div>
     <div className="par"><button className="suave" onClick={()=>cambiar(accesosBase[turno])}>Restablecer</button>
     <button className="dorado" onClick={aplicar} disabled={!seleccion.length}>Guardar</button></div>
-    {seleccion.length<6&&<><h2>Añadir acceso</h2><Elegir omitir={seleccion} alElegir={r=>{cambiar([...seleccion,r]);window.scrollTo(0,0)}}/></>}
+    {seleccion.length<6&&<><h2>Añadir acceso</h2><Elegir omitir={seleccion} alElegir={r=>{cambiar([...seleccion,r]);alInicio()}}/></>}
   </div>
 }
 
@@ -131,7 +132,7 @@ export function Plan(){
   const [busca,buscar]=useState(false);
   const plan=v.plan;
   const guardarPlan=(plan:Practica[])=>guardar({...v,plan});
-  function abrir(p:Practica|null){editar(p);borrar(false);buscar(false);window.scrollTo(0,0)}
+  function abrir(p:Practica|null){editar(p);borrar(false);buscar(false);alInicio()}
   if(edicion){
     const p=edicion, existe=plan.some(q=>q.id===p.id);
     function enviar(){
@@ -142,7 +143,7 @@ export function Plan(){
     return <div className="diario"><h1>{existe?'Editar práctica':'Nueva práctica'}</h1>
       <label>Nombre de la práctica<input maxLength={120} value={p.nombre} placeholder={nombre(p.ref,data)||'Por ejemplo, visita al Santísimo'} onChange={e=>editar({...p,nombre:e.target.value})}/></label>
       <button className="suave ancho" aria-expanded={busca} onClick={()=>buscar(!busca)}>{p.ref?'Oración vinculada · '+nombre(p.ref,data):'Vincular una oración (opcional)'} <Icon name="chevron-down"/></button>
-      {busca&&<Elegir alElegir={ref=>{editar({...p,ref});buscar(false);window.scrollTo(0,0)}}/>}
+      {busca&&<Elegir alElegir={ref=>{editar({...p,ref});buscar(false);alInicio()}}/>}
       {p.ref&&<button className="texto-btn" onClick={()=>editar({...p,ref:''})}>Quitar enlace</button>}
       <div className="par"><button className="suave" onClick={()=>abrir(null)}>Cancelar</button><button className="dorado" disabled={!p.nombre.trim()&&!p.ref} onClick={enviar}>Guardar</button></div>
       {existe&&(eliminar?<Confirmar mensaje="¿Quitar esta práctica del plan?" cancelar={()=>borrar(false)} aceptar={()=>{if(guardarPlan(plan.filter(q=>q.id!==p.id)))abrir(null)}}/>:<button className="texto-btn rojo" onClick={()=>borrar(true)}>Quitar del plan</button>)}

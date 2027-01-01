@@ -34,6 +34,7 @@ import {
 } from '../app/datos';
 import { now } from '../../utilidades.js';
 import { useNavigation } from '../app/navegacion';
+import { pagina } from '../app/pagina';
 import { PanelLibro, AjustesLectura, Grupo, Fila } from './menus/Menus';
 import { useAjusteMenus } from './menus/Desenfoque';
 import { PanelVoz } from './menus/Voz';
@@ -209,16 +210,6 @@ function App() {
   );
   useEffect(() => copias.iniciar(), [copias]);
   const { key, reading } = nav.current;
-  const contenido = useRef<HTMLElement>(null);
-  const posicionIntenciones = useRef(0);
-  useLayoutEffect(() => {
-    const pagina = contenido.current;
-    if (key !== 'intenciones' || !pagina) return;
-    pagina.scrollTop = posicionIntenciones.current;
-    const anotar = () => { posicionIntenciones.current = pagina.scrollTop; };
-    pagina.addEventListener('scroll', anotar, { passive: true });
-    return () => pagina.removeEventListener('scroll', anotar);
-  }, [key]);
   const copy = canCopy && !data.imported ? () => open('copy') : undefined;
   const puedeOrar=reading||key==='propia';
   useLayoutEffect(() => {
@@ -226,7 +217,7 @@ function App() {
   }, [puedeOrar]);
   const anchor = useRef<{ node: HTMLElement; top: number; relativo?:boolean } | null>(null);
   function margenLectura(){
-    if(document.documentElement.classList.contains('orando'))return parseFloat(getComputedStyle(document.body).paddingTop)||0;
+    if(document.documentElement.classList.contains('orando'))return parseFloat(getComputedStyle(pagina()).paddingTop)||0;
     return (document.getElementById('barra')?.offsetHeight||0)
       +(document.querySelector<HTMLElement>('.pg.on nav.mini')?.offsetHeight||0);
   }
@@ -245,8 +236,8 @@ function App() {
     document.querySelector<HTMLMetaElement>('meta[name=color-scheme]')!.content =
       fondo === 'noche' ? 'dark' : 'light';
     if (anchor.current?.node.isConnected)
-      window.scrollBy(0, anchor.current.node.getBoundingClientRect().top - anchor.current.top
-        - (anchor.current.relativo ? margenLectura() : 0));
+      pagina().scrollTop += anchor.current.node.getBoundingClientRect().top - anchor.current.top
+        - (anchor.current.relativo ? margenLectura() : 0);
     anchor.current = null;
   }, [prefs, focus, puedeOrar, fondo]);
   useEffect(() => {
@@ -446,7 +437,7 @@ function App() {
         pantalla={apple ? {id:SCREEN_READER, equipo:apple} : undefined}
         prueba={voice.preview} probar={voice.player.testVoice}/>}
       <Contexto.Provider value={{data,guardar,ir:nav.go,aviso:notify}}>
-      <main id="contenido" ref={contenido} data-intenciones={key === 'intenciones' ? '' : undefined} tabIndex={-1}>
+      <main id="contenido" tabIndex={-1}>
         <Stars.Provider value={{ items: data.favorites, toggle: toggleFavorite }}>
           <section
             key={key+':'+recuperacion}

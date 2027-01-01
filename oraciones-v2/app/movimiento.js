@@ -1,5 +1,5 @@
 // Un solo desplazamiento a la vez. Un toque o la rueda devuelven el control al lector.
-export function createMotion(view, currentPage, settled) {
+export function createMotion(view, scroller, currentPage, settled) {
   let frame = null;
   let fade = null;
   const quiet = () => view.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,17 +16,18 @@ export function createMotion(view, currentPage, settled) {
   }
   function move(top, animate = false) {
     cancel();
-    const maxY = Math.max(0, view.document.documentElement.scrollHeight - view.innerHeight);
+    const caja = scroller();
+    const maxY = Math.max(0, caja.scrollHeight - caja.clientHeight);
     const end = Math.max(0, Math.min(top, maxY));
-    const start = view.scrollY,
+    const start = caja.scrollTop,
       distance = end - start;
     if (!animate || quiet() || Math.abs(distance) < 5) {
-      view.scrollTo(0, end);
+      caja.scrollTop = end;
       return;
     }
     // Saltos de varias pantallas: cambiar de punto cuando la tinta está
     // atenuada. La barra fija permanece fuera de la transición.
-    if (Math.abs(distance) > 1.15 * view.innerHeight) {
+    if (Math.abs(distance) > 1.15 * caja.clientHeight) {
       const section = currentPage();
       const begin = view.performance.now();
       fade = section.animate?.([{ opacity: 1 }, { opacity: 0.09, offset: 0.3 }, { opacity: 1 }], {
@@ -40,7 +41,7 @@ export function createMotion(view, currentPage, settled) {
         }
         frame = null;
         if (section !== currentPage()) return;
-        view.scrollTo(0, end);
+        caja.scrollTop = end;
         settled();
       };
       frame = view.requestAnimationFrame(jump);
@@ -51,7 +52,7 @@ export function createMotion(view, currentPage, settled) {
     function step(now) {
       const t = Math.min((now - begin) / duration, 1);
       const eased = 1 - (1 - t) ** 3 * (1 + 2.4 * t);
-      view.scrollTo(0, start + distance * eased);
+      caja.scrollTop = start + distance * eased;
       frame = t < 1 ? view.requestAnimationFrame(step) : null;
       if (!moving()) settled();
     }

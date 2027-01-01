@@ -5,12 +5,13 @@ import { read, keep } from './datos';
 import { clamp } from '../../utilidades.js';
 import { createMotion } from './movimiento.js';
 import { prepareText } from '../../texto.js';
+import { alFinal, pagina } from './pagina';
 
 type Mode = 'first' | 'tab' | 'back' | 'forward';
 const page = () => document.querySelector<HTMLElement>('.pg.on')!;
 const mini = () => page()?.querySelector<HTMLElement>('nav.mini');
 const bar = () => document.getElementById('barra')!;
-const motion = createMotion(window, page, () => window.dispatchEvent(new Event('scroll')));
+const motion = createMotion(window, pagina, page, () => pagina().dispatchEvent(new Event('scroll')));
 const positions = new Map<string, number>();
 const expanded = new Set<string>();
 history.scrollRestoration = 'manual';
@@ -23,7 +24,7 @@ export function scrollInto(element: HTMLElement, animate = false) {
   const gap = previous?.height ? clamp(box.top - previous.bottom, 0, 18) : 18;
   motion.move(
     Math.ceil(
-      scrollY +
+      pagina().scrollTop +
         box.top -
         bar().offsetHeight -
         (mini()?.offsetHeight || 0) -
@@ -40,7 +41,7 @@ function activeId() {
   const headings = Array.from(page().querySelectorAll<HTMLElement>('[data-entry]'));
   if (!headings.length) return;
   const edge = bar().offsetHeight + (mini()?.offsetHeight || 0);
-  if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4) {
+  if (pagina().scrollTop > 0 && alFinal()) {
     const selected = document.getElementById(parseRoute(location.hash).anchor);
     if (selected?.dataset.block && selected.getBoundingClientRect().top >= edge - 1)
       return selected.dataset.block;
@@ -62,7 +63,7 @@ export function prayerBlocks() {
       );
 }
 function atTop() {
-  if (scrollY < 12) return;
+  if (pagina().scrollTop < 12) return;
   const edge = bar().offsetHeight + (mini()?.offsetHeight || 0);
   return prayerBlocks().find((el) => el.getBoundingClientRect().bottom >= edge);
 }
@@ -82,22 +83,23 @@ function trackSections() {
   const btn = document.getElementById('focus')!;
   btn.classList.remove('retraido');
   let concentrado = document.documentElement.classList.contains('orando');
-  let lastY = scrollY,
+  let lastY = pagina().scrollTop,
     selected = -1;
   return () => {
+    const y = pagina().scrollTop;
     const oculto = document.documentElement.classList.contains('orando');
     if (oculto !== concentrado) {
       concentrado = oculto;
-      lastY = scrollY;
+      lastY = y;
       btn.classList.remove('retraido');
     }
-    const dy = scrollY - lastY;
-    if (Math.abs(dy) > 6 || scrollY < 30) {
+    const dy = y - lastY;
+    if (Math.abs(dy) > 6 || y < 30) {
       btn.classList.toggle(
         'retraido',
-        dy > 0 && scrollY > 95 && scrollY + innerHeight < document.documentElement.scrollHeight - 60,
+        dy > 0 && y > 95 && !alFinal(60),
       );
-      lastY = scrollY;
+      lastY = y;
     }
     if (!nav || !rail || !links.length || motion.moving()) return;
     // Al cerrar el índice, el bloqueo de desplazamiento suspende temporalmente
@@ -107,7 +109,7 @@ function trackSections() {
     targets.forEach((n, i) => {
       if (n && n.getBoundingClientRect().top <= limit) active = i;
     });
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) active = links.length - 1;
+    if (alFinal()) active = links.length - 1;
     if (active === selected) return;
     selected = active;
     links.forEach((a, i) => {
@@ -155,9 +157,10 @@ export function useNavigation(onLeave: () => void, resetSearch: () => void, most
         keep('ultima', position);
       }
     }
-    positions.set(key, scrollY);
-    if (history.state?.top !== scrollY)
-      history.replaceState({ ...history.state, top: scrollY }, '', location.href);
+    const top = pagina().scrollTop;
+    positions.set(key, top);
+    if (history.state?.top !== top)
+      history.replaceState({ ...history.state, top }, '', location.href);
   }
   function go(path: string, mode: Exclude<Mode, 'first'> = 'forward') {
     // Un recordatorio no cambia la pantalla, la franja, el historial ni el plan.
@@ -289,13 +292,13 @@ export function useNavigation(onLeave: () => void, resetSearch: () => void, most
     const same = previousPage.current === key;
     let cancelled = false;
     const target = anchor ? document.getElementById(anchor) : null;
-    if (visit.top != null) window.scrollTo(0, visit.top);
+    if (visit.top != null) pagina().scrollTop = visit.top;
     else if (target && section.contains(target)) {
       scrollInto(target, same);
       if (!same && document.fonts.status !== 'loaded') {
-        const initial = scrollY;
+        const initial = pagina().scrollTop;
         void document.fonts.ready.then(() => {
-          if (!cancelled && target.isConnected && Math.abs(scrollY - initial) < 4) scrollInto(target);
+          if (!cancelled && target.isConnected && Math.abs(pagina().scrollTop - initial) < 4) scrollInto(target);
         });
       }
     } else motion.move(0, same);
@@ -319,7 +322,8 @@ export function useNavigation(onLeave: () => void, resetSearch: () => void, most
     };
     update();
     scroll();
-    window.addEventListener('scroll', scroll, { passive: true });
+    const contenido = pagina();
+    contenido.addEventListener('scroll', scroll, { passive: true });
     window.addEventListener('resize', scroll);
     return () => {
       cancelled = true;
@@ -329,7 +333,7 @@ export function useNavigation(onLeave: () => void, resetSearch: () => void, most
       });
       clearTimeout(timer);
       cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', scroll);
+      contenido.removeEventListener('scroll', scroll);
       window.removeEventListener('resize', scroll);
     };
   }, [visit, key, title, anchor, reading]);

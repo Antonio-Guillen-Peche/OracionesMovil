@@ -97,7 +97,7 @@
 .resultados .row{align-items:center}
 /* El texto y el desplazamiento permanecen en la página, también en horizontal. */
 html.orando :is(#barra,.modo,.tabs,.vbar,nav.mini,.fav,.pn,#ajustes,#aviso,.mioracion button){display:none!important}
-html.orando body{padding-top:calc(var(--bar-inset) + 10px);padding-bottom:var(--bottom)}
+html.orando main{padding-top:calc(var(--bar-inset) + 10px);padding-bottom:var(--bottom)}
 html.orando,html.orando body,html.orando #app{cursor:pointer}
 html.orando #app{min-height:92dvh;overflow-anchor:none}
 html.orando :is(.pg,main){min-height:90dvh}

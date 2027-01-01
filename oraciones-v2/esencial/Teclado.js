@@ -2,7 +2,7 @@ import './teclado.css';
 
 const editable = 'textarea,input:not([type]),input:is([type=text],[type=search],[type=email],[type=url],[type=tel],[type=password],[type=number]),[contenteditable=true]';
 const campoDeBusqueda = 'input[type="search"],[role="search"] textarea';
-const propiedades = ['--em-desfase', '--em-visible', '--em-inferior', '--em-barra', '--em-pan-busqueda', '--em-alto-lista'];
+const propiedades = ['--em-desfase', '--em-visible', '--em-inferior', '--em-barra', '--em-alto-lista'];
 
 export function adaptarTeclado() {
   const ventana = window.visualViewport;
@@ -16,8 +16,9 @@ export function adaptarTeclado() {
     return campo?.matches?.(editable) && !campo.readOnly;
   }
 
+  // Fuera de las ventanas, los campos están en el contenido, que es lo único que se desplaza.
   function marco(campo) {
-    return campo.closest('main[data-intenciones]');
+    return campo.closest('dialog') ? null : campo.closest('#contenido');
   }
 
   function arribaEnPantalla(campo, pagina) {
@@ -64,14 +65,13 @@ export function adaptarTeclado() {
     const area = campo.closest('.modal-content') || marco(campo);
     const limite = area?.getBoundingClientRect();
     const arriba = limite?.top ?? y + barra;
-    // La página de intenciones continúa por detrás del teclado.
+    // El contenido continúa por detrás del teclado.
     const abajo = Math.min(limite?.bottom ?? Infinity, y + alto);
     const r = campo.getBoundingClientRect();
     const margen = Math.max(0, Math.min(10, (abajo - arriba - r.height) / 2));
     const cambio = r.top < arriba + margen ? r.top - arriba - margen :
       Math.max(0, r.bottom - abajo + margen);
     if (area) area.scrollTop += cambio;
-    else if (cambio && !dialogo) window.scrollBy(0, cambio);
   }
 
   function seVeEntero(campo, alto, barra) {
@@ -79,15 +79,9 @@ export function adaptarTeclado() {
   }
 
   function conservarPosicion(campo, alto, barra) {
-    const pagina = sesion.pagina;
-    const desplazamiento = (pagina?.scrollTop ?? window.scrollY) - sesion.posicion;
     // Si apenas cabe el teclado en horizontal, dejar que Safari descubra el campo.
     if (!seVeEntero(campo, alto, barra)) return false;
-    // La primera panorámica del teclado puede cambiar la página y la ventana visible por separado.
-    if (Math.abs(desplazamiento) > 1) {
-      if (pagina) pagina.scrollTop = sesion.posicion;
-      else window.scrollTo({ top: sesion.posicion, behavior: 'instant' });
-    }
+    if (Math.abs(sesion.pagina.scrollTop - sesion.posicion) > 1) sesion.pagina.scrollTop = sesion.posicion;
     return true;
   }
 
@@ -112,10 +106,8 @@ export function adaptarTeclado() {
     const busqueda = sesion.busqueda && !dialogo;
     const barra = document.querySelector('header:is(.bar,#barra,.em-cabecera)')?.offsetHeight ?? 0;
     if (!alto || Math.abs(ventana.scale - 1) > 0.01) { quitar(); return; }
-    const anclada = !dialogo && sesion.anclar && campo.isConnected && conservarPosicion(campo, alto, barra);
+    const anclada = !dialogo && sesion.pagina && sesion.anclar && campo.isConnected && conservarPosicion(campo, alto, barra);
     const desfase = dialogo ? y : desfaseAsentado(sesion, y, alto);
-    if (anclada && !sesion.pagina) raiz.style.setProperty('--em-pan-busqueda', desfase + 'px');
-    else raiz.style.removeProperty('--em-pan-busqueda');
     if (!y && !recorte && !teclado) {
       quitar();
       if (!editando) {
@@ -163,7 +155,7 @@ export function adaptarTeclado() {
     if (evento.pointerType === 'mouse' || !escribe(campo) || campo.closest('dialog')) return;
     const pagina = marco(campo);
     toque = {
-      campo, posicion: pagina?.scrollTop ?? window.scrollY, arriba: arribaEnPantalla(campo, pagina),
+      campo, posicion: pagina?.scrollTop ?? 0, arriba: arribaEnPantalla(campo, pagina),
       margen: getComputedStyle(raiz).getPropertyValue('--top').trim(),
       x: evento.clientX, y: evento.clientY, momento: evento.timeStamp,
     };
@@ -176,6 +168,31 @@ export function adaptarTeclado() {
     // El toque sigue llegando al campo y coloca el cursor donde toca el usuario.
     toque.campo.focus({ preventScroll: true });
   }, true);
+
+  function campoTocado(evento) {
+    const tocado = evento.target;
+    const pagina = tocado.closest?.('#contenido');
+    if (!pagina || tocado.closest('button,a')) return null;
+    const delRotulo = tocado.closest('label')?.control;
+    if (escribe(delRotulo)) return delRotulo;
+    return [...pagina.querySelectorAll('input')].find(campo => {
+      const r = campo.getBoundingClientRect();
+      return escribe(campo) && evento.clientX >= r.left && evento.clientX <= r.right &&
+        evento.clientY >= r.top && evento.clientY <= r.bottom;
+    });
+  }
+
+  // Activado con preventScroll, el campo no hace que el iPhone desplace la ventana entera.
+  function activarCampo(evento) {
+    const campo = campoTocado(evento);
+    if (!campo || campo === document.activeElement) return;
+    evento.preventDefault();
+    campo.focus({ preventScroll: true });
+    if (campo.matches('input:not([type]),[type=text],[type=search]')) {
+      campo.setSelectionRange(campo.value.length, campo.value.length);
+    }
+  }
+  document.addEventListener('click', activarCampo, true);
 
   document.addEventListener('focusin', evento => {
     if (!escribe(evento.target)) return;
@@ -196,7 +213,7 @@ export function adaptarTeclado() {
       campo,
       pagina,
       busqueda,
-      posicion: pulsado ? toque.posicion : pagina?.scrollTop ?? window.scrollY,
+      posicion: pulsado ? toque.posicion : pagina?.scrollTop ?? 0,
       arriba: pulsado ? toque.arriba : arribaEnPantalla(campo, pagina),
       alto: Math.max(window.innerHeight, ventana.height),
       ancho: window.innerWidth,
@@ -218,6 +235,7 @@ export function adaptarTeclado() {
   for (const tipo of ['touchmove', 'wheel']) document.addEventListener(tipo, dejarMover, { capture: true, passive: true });
   for (const tipo of ['resize', 'scroll']) ventana.addEventListener(tipo, pedir, { passive: true });
   for (const tipo of ['focusout', 'visibilitychange', 'input']) document.addEventListener(tipo, pedir);
-  for (const tipo of ['pageshow', 'resize', 'scroll']) window.addEventListener(tipo, pedir, { passive: true });
+  for (const tipo of ['pageshow', 'resize']) window.addEventListener(tipo, pedir, { passive: true });
+  document.addEventListener('scroll', pedir, { capture: true, passive: true });
   window.addEventListener('hashchange', dejarMover, { capture: true });
 }

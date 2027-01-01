@@ -75,7 +75,7 @@ html,body,dialog,.modal-content,nav.mini ol,.panel {scrollbar-width:none}
 ::-webkit-scrollbar {display:none}
 /* El color superior permanece al retirar el diálogo. El papel cubre toda la pantalla. */
 html,body {background:var(--cielo)}
-body {isolation:isolate;padding-bottom:calc(96px + var(--pie))}
+body {isolation:isolate}
 body::before {
   content:'';position:fixed;inset:var(--em-desfase, 0px) 0 0;
   z-index:-1;pointer-events:none;
@@ -92,33 +92,32 @@ body:not(:has(.tabs[hidden]))::after {
   background:linear-gradient(transparent,var(--paper) 27px);z-index:16;pointer-events:none;
 }
 html body main#contenido,html body.home main#contenido {
-  --edge:var(--borde-libro);max-width:var(--ancho);width:100%;padding-inline:var(--edge);
+  --edge:var(--borde-libro);
+  padding-inline:max(var(--edge),calc((100% - var(--ancho))/2 + var(--edge)));
 }
-/* Las intenciones se desplazan dentro del marco del libro. El documento y la cabecera se quedan fijos. */
-html:has(main[data-intenciones]) {
-  overflow:hidden;overscroll-behavior:none;
+/* Solo se desplaza el contenido. La cabecera y los menús quedan fuera y nada los mueve. */
+@media screen {
+  html,body {overflow:hidden;overscroll-behavior:none}
+  body {position:fixed;inset:0;min-height:0;padding:0}
+  html body main#contenido {
+    position:fixed;inset:calc(var(--bar-height) + var(--em-desfase,0px)) 0 0;
+    width:auto;max-width:none;margin:0;padding-block-end:calc(112px + var(--pie));
+    overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;
+  }
+  html.orando body main#contenido {top:var(--em-desfase,0px);padding-block-end:var(--bottom)}
+  /* Un punto más que la pantalla: las páginas cortas también rebotan, como en el resto del iPhone. */
+  main#contenido > .pg {display:flow-root;min-height:calc(100% + 1px)}
+  main#contenido .pg :is(nav.mini,.sbox) {top:0}
+  /* Si el teclado tapa el campo, este hueco final permite subirlo lo justo. Al cerrarlo se recoge poco a poco. */
+  main#contenido::after {content:"";display:block;height:0;transition:height .5s cubic-bezier(.16,1,.3,1)}
+  html[data-campo-tapado] main#contenido::after {
+    height:max(0px,calc(var(--em-inferior,0px) - 100px - var(--pie)));transition:none;
+  }
 }
-body:has(main[data-intenciones]) {
-  position:fixed;inset:0;min-height:0;overflow:hidden;padding:0;
+@media screen and (prefers-reduced-motion:reduce) {
+  main#contenido::after {transition:none}
 }
-html body main#contenido[data-intenciones] {
-  position:fixed;inset:calc(var(--bar-height) + var(--em-desfase,0px)) 0 0;
-  margin:0 auto;padding-block-end:calc(96px + var(--pie));
-  overflow:auto;overscroll-behavior:contain;translate:none;
-}
-/* El margen final ya lo pone el marco. */
-main[data-intenciones] > .pg {padding-block-end:0}
-/* Con el teclado, la página no se mueve. Solo si tapa el campo, este hueco final permite subirlo lo justo,
-   y al cerrar el teclado se recoge poco a poco. */
-main[data-intenciones]::after {
-  content:"";display:block;height:0;transition:height .5s cubic-bezier(.16,1,.3,1);
-}
-html[data-campo-tapado] main[data-intenciones]::after {
-  height:max(0px,calc(var(--em-inferior,0px) - 84px - var(--pie)));transition:none;
-}
-@media(prefers-reduced-motion:reduce) {
-  main[data-intenciones]::after {transition:none}
-}
+#p-intenciones {padding-block-end:0}
 #p-index.home {width:100%;padding:0;margin:0}
 :is(.hoy-libro,.barra-rezo) button {
   appearance:none;border:none;background:none;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;
@@ -248,7 +247,7 @@ nav.es-tabs a:active {transform:none;opacity:1}
   font:730 clamp(14px,.9rem,18px)/1.35 var(--fu);letter-spacing:-.026em;
 }
 .rotulo .ico {width:16px;height:16px;stroke-width:2}
-#capitulos {scroll-margin-top:calc(var(--bar-height) + 10px);outline:0}
+#capitulos {scroll-margin-top:10px;outline:0}
 .entrada {
   position:relative;display:flex;align-items:center;gap:var(--hueco);
   min-height:61px;padding:clamp(13px,1.95svh,19px) 0;line-height:1.3;

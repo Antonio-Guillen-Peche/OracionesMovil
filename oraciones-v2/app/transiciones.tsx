@@ -1,3 +1,4 @@
+import { pagina } from './pagina';
 import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { flushSync } from 'react-dom';
 import './transiciones.css';
@@ -147,7 +148,7 @@ export function toggleDetails(summary: HTMLElement) {
     disclosure.delete(details);
     delete details.dataset.abriendo;
     details.open = opening;
-    window.dispatchEvent(new Event('scroll'));
+    pagina().dispatchEvent(new Event('scroll'));
   };
   return true;
 }

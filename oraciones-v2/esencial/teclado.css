@@ -4,16 +4,9 @@ html[data-em-teclado] body::before,
 html[data-em-teclado] header:is(.bar,#barra,.em-cabecera) {
   top:var(--em-desfase);
 }
-html[data-em-teclado="pagina"] main {
-  translate:0 var(--em-pan-busqueda,0px);
-}
-html[data-em-teclado="pagina"] main .sbox {
-  top:calc(var(--em-barra) + var(--em-desfase) - var(--em-pan-busqueda,0px));
-}
-html[data-em-teclado="pagina"] :is(#root,#app)::after {
-  content:"";
-  display:block;
-  height:var(--em-inferior);
+/* Un campo de una línea solo recibe toques cuando ya está activo. Así lo activa siempre la app, sin que
+   el iPhone desplace la ventana. Véase activarCampo en Teclado.js. */
+#contenido :is(input:not([type]),input:is([type=text],[type=search],[type=email],[type=url],[type=tel],[type=number])):not(:focus) {
   pointer-events:none;
 }
 html[data-em-teclado="dialogo"] :is(input,textarea):focus {
@@ -48,8 +41,7 @@ html[data-em-teclado="dialogo"] .modal-content {
 @media(min-width:650px) {
   html[data-em-teclado="dialogo"] dialog[open] {margin-block:auto}
 }
-html[data-em-teclado="pagina"] {overflow-anchor:none}
-html[data-teclado-en-pagina] {overscroll-behavior-y:none}
+html[data-em-teclado="pagina"] #contenido {overflow-anchor:none}
 html[data-teclado-en-pagina] :is(.tabs,.reproductor),
 html[data-teclado-en-pagina] body::after {
   visibility:hidden;

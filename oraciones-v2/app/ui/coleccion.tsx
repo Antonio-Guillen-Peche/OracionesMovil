@@ -1,3 +1,4 @@
+import { alInicio } from '../pagina';
 import { useState,useContext } from 'react';
 import { newId } from '../datos';
 import { byHref } from '../modelo';
@@ -67,7 +68,7 @@ export function Coleccion({copy}:{copy?:()=>void}){
   const refs=carpeta?carpeta.refs:vista==='propias'?personales:[...new Set([...personales,...items,...v.carpetas.flatMap(c=>c.refs)])];
   function mostrar(id:string){
     history.replaceState({...history.state,carpeta:id},'');ver(id);crear(null);editar(null);
-    fallo('');preguntar(false);agregando(false);window.scrollTo(0,0);
+    fallo('');preguntar(false);agregando(false);alInicio();
   }
   if(nueva)return <Formulario inicial={nueva} carpeta={carpeta?.id} hecho={()=>mostrar(vista)} cancelar={()=>mostrar(vista)}/>;
   if(edit){
@@ -97,7 +98,7 @@ export function Coleccion({copy}:{copy?:()=>void}){
       {existe&&(confirmar?<Confirmar mensaje="¿Borrar la carpeta? Las oraciones seguirán en el libro." accion="Borrar" aceptar={quitar} cancelar={()=>preguntar(false)}/>:<button className="texto-btn rojo" onClick={()=>preguntar(true)}>Borrar carpeta</button>)}
     </div>;
   }
-  const gestionar=()=>{editar(carpeta||{id:newId(),nombre:'',refs:[]});window.scrollTo(0,0)};
+  const gestionar=()=>{editar(carpeta||{id:newId(),nombre:'',refs:[]});alInicio()};
   return <div className="diario">
     <div className="tit-vida"><h1>{carpeta?.nombre||(vista==='propias'?'Mis oraciones':'Guardadas')}</h1>
       <button onClick={gestionar}>{carpeta?'Editar carpeta':'+ Carpeta'}</button></div>
@@ -113,6 +114,6 @@ export function Coleccion({copy}:{copy?:()=>void}){
       <p>{carpeta?'Elige oraciones del libro o escribe una propia.':vista==='propias'?'Aquí puedes guardar tus oraciones personales.':'Pulsa la estrella junto a una oración del libro o crea una carpeta para reunir varias.'}</p>
       {carpeta&&<button className="texto-btn" onClick={()=>{gestionar();agregando(true)}}>Añadir del libro</button>}</div>}
     {copy&&<button className="suave ancho" onClick={copy}>Copiar favoritas e intenciones</button>}
-    <button className="dorado ancho" onClick={()=>{crear({id:newId(),titulo:'',texto:''});window.scrollTo(0,0)}}>+ Nueva oración</button>
+    <button className="dorado ancho" onClick={()=>{crear({id:newId(),titulo:'',texto:''});alInicio()}}>+ Nueva oración</button>
   </div>;
 }

@@ -1,3 +1,4 @@
+import { alInicio } from '../pagina';
 import { useState } from 'react';
 import { daily } from '../../../oraciones.js';
 import { formatDate } from '../../../utilidades.js';
@@ -19,7 +20,7 @@ export function Rosario(){
     if(guardar({...v,guia:empezar(grupo,data.day)})){pedir(null);ir('guia')}
   }
   function iniciar(grupo:number){
-    if(g&&!g.final&&(g.misterio||g.cuenta||g.intenciones.some(Boolean))){pedir(grupo);window.scrollTo(0,0)}
+    if(g&&!g.final&&(g.misterio||g.cuenta||g.intenciones.some(Boolean))){pedir(grupo);alInicio()}
     else abrir(grupo);
   }
   return <div className="diario portada-rosario">
@@ -60,7 +61,7 @@ export function Misterio(){
   const intencion=data.intentions.find(x=>x.id===g.intenciones[misterio]);
   function cambiar(delta:Partial<Guia>){
     const ok=guardar({...v,guia:{...g,final:false,...delta}});
-    if(ok&&delta.misterio!==undefined){ofrecer(false);window.scrollTo(0,0)}
+    if(ok&&delta.misterio!==undefined){ofrecer(false);alInicio()}
     return ok;
   }
   function asignar(id:string){
