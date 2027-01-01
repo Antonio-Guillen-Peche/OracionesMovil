@@ -71,9 +71,9 @@ test('El temporizador va junto a Aa en portada y junto a los controles en el rep
   assert.match(comun, /\{antesDeAa\}\s*\{aa && <BotonAa [^]*\{accion\}/)
   assert.doesNotMatch(comun, /<span aria-hidden="true"/)
 })
-test('El desenfoque se aplica fuera de los paneles del reproductor y respeta el borde de estado y el movimiento reducido', () => {
+test('El desenfoque cubre todos los menús, también el de actualizaciones, y respeta el borde de estado y el movimiento reducido', () => {
   const css = fichero('src/menus/desenfoque.css')
-  assert.match(css, /#root:has\(dialog\[open\]:not\(\.panel-reproductor\)\) > :is\(header, main, footer, \.aviso-estado\)\s*\{\s*filter: var\(--em-filtro-pagina, blur\(8px\)\)/)
+  assert.match(css, /:root\[data-em-desenfoque\]:has\(dialog\[open\]\) #root > :is\(header, main, footer, \.aviso-estado\)\s*\{\s*filter: var\(--em-filtro-pagina, blur\(8px\)\)/)
   assert.match(css, /dialog\[open\]::backdrop\s*\{\s*background: transparent/)
   assert.match(css, /dialog\.retirando:not\(\[open\]\)\s*\{\s*box-shadow: none/)
   assert.match(css, /prefers-reduced-motion: no-preference[^}]*transition: filter/)
@@ -89,7 +89,7 @@ test('En iOS el fondo del diálogo se desenfoca una sola vez sin filtrar los bot
   assert.match(ios, /#root > main button\s*\{[^}]*appearance: none;/)
   assert.match(ios, /#root::before\s*\{[^}]*bottom: 0;[^}]*height: auto;[^}]*-webkit-backdrop-filter: blur\(8px\);\s*backdrop-filter: blur\(8px\);/)
   assert.match(css, /#root::before\s*\{[^}]*pointer-events: none;[^}]*visibility: hidden;/)
-  assert.match(css, /#root:has\(dialog\[open\]:not\(\.panel-reproductor\)\)::before\s*\{\s*visibility: visible;\s*opacity: 1;/)
+  assert.match(css, /:root\[data-em-desenfoque\]:has\(dialog\[open\]\) #root::before\s*\{\s*visibility: visible;\s*opacity: 1;/)
   assert.match(ios, /prefers-reduced-motion: no-preference[^}]*transition: opacity/)
 })
 test('Los botones de pista respetan los límites de la lista', () => {

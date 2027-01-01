@@ -50,18 +50,18 @@ nav.cristal::after,
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  #root:not(:has(dialog[open])) :is(nav.cristal, .filtros button)::before {
+  :root:not(:has(dialog[open])) #root :is(nav.cristal, .filtros button)::before {
     background: var(--vidrio-seleccion, linear-gradient(180deg, #ffffff2e, transparent 45%), var(--vidrio));
     -webkit-backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
     backdrop-filter: blur(13px) saturate(190%) brightness(1.04);
   }
-  :root[data-modo=noche] #root:not(:has(dialog[open])) :is(nav.cristal, .filtros button)::before {
+  :root[data-modo=noche]:not(:has(dialog[open])) #root :is(nav.cristal, .filtros button)::before {
     background: var(--vidrio-seleccion, linear-gradient(180deg, #ffffff14, transparent 45%), var(--vidrio));
     -webkit-backdrop-filter: blur(13px) saturate(180%);
     backdrop-filter: blur(13px) saturate(180%);
   }
   @media (prefers-reduced-transparency: reduce) {
-    :root[data-modo] #root:not(:has(dialog[open])) :is(nav.cristal, .filtros button)::before {
+    :root[data-modo]:not(:has(dialog[open])) #root :is(nav.cristal, .filtros button)::before {
       background: var(--vidrio-opaco, var(--manta));
       -webkit-backdrop-filter: none;
       backdrop-filter: none;

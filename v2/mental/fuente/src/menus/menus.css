@@ -188,3 +188,13 @@ dialog.em-hoja::backdrop {background:#1618230f;-webkit-backdrop-filter:none;back
   .em-menu .em-fila input[role=switch]::before,.em-menu .em-fondos button {transition:transform .19s cubic-bezier(.22,.75,.22,1)}
   .em-menu .em-fondos button:active {transform:scale(.956)}
 }
+
+/* La ventana de actualizaciones es común a las apps: toma aquí los colores de esta. */
+#actualizar-app {
+  --paper: var(--fondo);
+  --ink: var(--texto);
+  --soft: var(--suave);
+  --line: var(--linea);
+  --tint: var(--calido);
+  --app: var(--verde);
+}
