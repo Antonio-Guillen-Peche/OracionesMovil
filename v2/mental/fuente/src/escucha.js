@@ -23,6 +23,15 @@ export function porTiempo(diarias) {
     : [{ nombre: '', lista: orden }]
 }
 
+// Lo que sigue es lo del mismo día, en el orden de Hoy. Después de la última,
+// vuelve a las que queden. Una escuchada hasta el final guarda el tiempo a cero.
+export function siguienteDelDia(lista, e, progreso = {}) {
+  const delDia = porTiempo(lista.filter((x) => x.fecha === e.fecha)).flatMap((g) => g.lista)
+  const i = delDia.findIndex((x) => x.id === e.id)
+  return [...delDia.slice(i + 1), ...delDia.slice(0, Math.max(0, i))]
+    .find((x) => progreso[x.id] === undefined || progreso[x.id] >= 3)
+}
+
 // El catálogo llega en orden cronológico inverso. La fecha decide la
 // portada, incluso si hay un audio activo de otro día o una serie especial.
 export function diaEnPortada(lista, fecha) {

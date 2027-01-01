@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { reloj, tituloFuente } from './canales'
 import { Favorito, Tarjeta } from './Colecciones'
-import { siguienteEn } from './escucha'
+import { siguienteDelDia, siguienteEn } from './escucha'
 import { Boton, I } from './iconos'
 import { cabeceraAudio, estadoPista, etiquetaVelocidad, segundoEnAro } from './reproductor.js'
 
@@ -120,8 +120,10 @@ export function Reproductor({ a, e }) {
   const pista = estadoPista(e, p)
   const saltar = (tiempo) => p.preparar(e, tiempo)
   const siguiente = useMemo(
-    () => siguienteEn(e.serie ? a.biblioteca.filter(x => x.serie === e.serie) : a.lista, e).siguiente,
-    [a.biblioteca, a.lista, e],
+    () => e.serie
+      ? siguienteEn(a.biblioteca.filter(x => x.serie === e.serie), e).siguiente
+      : siguienteDelDia(a.lista, e, p.progreso),
+    [a.biblioteca, a.lista, e, p.progreso],
   )
   const salida = useSalida(p.audio)
 
@@ -175,7 +177,7 @@ export function Reproductor({ a, e }) {
         </div>
         {siguiente
           ? <Tarjeta e={siguiente} a={{ ...a, escuchar: med => a.cambiarPista(med, true) }} soloEscuchar/>
-          : <p className="intro">Has llegado al final de la lista.</p>}
+          : <p className="intro">{e.serie ? 'Has llegado al final de la lista.' : 'No quedan más meditaciones de este día.'}</p>}
       </section>
       {salida.hay && <button className="enlace salida" onClick={salida.elegir}><I n="salida" size={20}/>Salida de audio</button>}
     </>

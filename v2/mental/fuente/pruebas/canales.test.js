@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { canales, episodios, combinar, buscar, reloj, tituloFuente } from '../src/canales.js'
-import { porTiempo } from '../src/escucha.js'
+import { porTiempo, siguienteDelDia } from '../src/escucha.js'
 import { iniciar, restante, pausa } from '../src/tiempo.js'
 import inicial from '../src/inicial.json' with { type: 'json' }
 
@@ -104,6 +104,18 @@ test('La portada ordena por duración y separa las largas', () => {
   const d = [1810, 434, 612, 205].map((duracion, id) => ({ id, duracion }))
   assert.deepEqual(porTiempo(d).map((g) => g.lista.map((e) => e.duracion)), [[205, 434, 612], [1810]])
   assert.equal(porTiempo(d.slice(1)).length, 1)
+})
+test('A continuación sigue el orden de Hoy y no pasa a otro día', () => {
+  const d = [['larga', 1810], ['media', 612], ['corta', 205]].map(([id, duracion]) => ({ id, duracion, fecha: '2027-01-01' }))
+  const todo = [...d, { id: 'ayer', duracion: 700, fecha: '2026-12-31' }]
+  const tras = (i, progreso) => siguienteDelDia(todo, d[i], progreso)?.id
+  assert.equal(tras(2), 'media')
+  assert.equal(tras(1), 'larga')
+  assert.equal(tras(0), 'corta')
+  assert.equal(tras(0, { corta: 0 }), 'media')
+  assert.equal(tras(0, { corta: 0, media: 90 }), 'media')
+  assert.equal(tras(0, { corta: 0, media: 0 }), undefined)
+  assert.equal(siguienteDelDia(todo, todo[3]), undefined)
 })
 test('La instalación incluye los tres canales diarios sin audios ni datos personales', () => {
   for (const c of [diez, brage, palabra]) {
