@@ -39,7 +39,7 @@ export const pantallas = equipos.flatMap(([w, h, dpr]) =>
       ancho,
       alto,
       dpr,
-      archivo: 'arranque/bosque-' + ancho + 'x' + alto + '.png',
+      archivo: 'arranque/alba-' + ancho + 'x' + alto + '.png',
       media:
         'screen and (device-width:' +
         w +
@@ -92,7 +92,7 @@ export function arranque({ ancho, alto, dpr }) {
 export function icono(lado, seguro = false) {
   const escala = seguro ? 0.785 : 1
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${lado}" height="${lado}" viewBox="0 0 92 92">
-<defs><radialGradient id="fondo" cx="28%" cy="18%" r="105%"><stop stop-color="#6d9a7f"/><stop offset=".5" stop-color="#2f6048"/><stop offset="1" stop-color="#193a2a"/></radialGradient></defs>
+<defs><radialGradient id="fondo" cx="28%" cy="18%" r="105%"><stop stop-color="#6fa3ab"/><stop offset=".5" stop-color="#256269"/><stop offset="1" stop-color="#123a40"/></radialGradient></defs>
 <rect width="92" height="92" fill="url(#fondo)"/>
 <g transform="translate(46 46) scale(${escala * 0.872}) translate(-32 -32.6)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
 <path d="M32 3.5c-4.6 5.9-5.9 10.5-3.3 14.4 1.4 2 5.2 2 6.6 0 2.6-3.9 1.3-8.5-3.3-14.4Z" fill="#f2c46c" stroke="none"/>

@@ -65,7 +65,7 @@ export function useAudio() {
           artist: tituloFuente(e),
           album: 'Oración mental',
           artwork: [180, 192, 512].map(tamano => ({
-            src: new URL('./bosque-' + tamano + '.png', document.baseURI).href,
+            src: new URL('./alba-' + tamano + '.png', document.baseURI).href,
             type: 'image/png',
             sizes: tamano + 'x' + tamano,
           })),

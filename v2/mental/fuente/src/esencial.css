@@ -8,16 +8,16 @@
   --texto: #121417;
   --suave: #5c636e;
   --linea: #e6e9eb;
-  --verde: #2c5a43;
-  --app: #2c5a43;
+  --verde: #1c5a60;
+  --app: #1c5a60;
   --oro: var(--verde);
-  --calido: #e9f0ea;
+  --calido: #eaf2f2;
   --tono: #f3f5f6;
-  --onda: #a3bcab;
+  --onda: #a4bfc2;
   --manta: #ffffff;
   --sombra: 0 4px 19px #101b3010;
-  --luz: radial-gradient(ellipse min(85vw,540px) 337px at 88% calc(var(--seguro) + 110px),#b9d6bdaa 0%,#b9d6bd69 38%,#b9d6bd00 95%),
-    radial-gradient(ellipse min(78vw,520px) 315px at 29% calc(var(--seguro) + 42px),#dfeccb90,#dfeccb00 94%);
+  --luz:radial-gradient(ellipse min(100vw,580px) 380px at 95% calc(var(--seguro) + 70px),#c3dde6b0 0%,#c3dde65c 45%,#c3dde600 96%),
+    radial-gradient(ellipse min(95vw,560px) 340px at 8% calc(var(--seguro) + 90px),#fbe9cfa6,#fbe9cf00 94%);
   --margen: max(12px,calc(var(--lado) - 10px));
   --curva: cubic-bezier(.22,.75,.22,1);
 }
@@ -26,17 +26,17 @@
   --texto:#fafafa;
   --suave:#b6bbc1;
   --linea:#303538;
-  --verde:#a9d3b5;
+  --verde:#a3d0d4;
   --oro:var(--verde);
-  --onda:#54695b;
-  --calido:#1e3026;
-  --app:#a9d3b5;
+  --onda:#50686b;
+  --calido:#1b2e31;
+  --app:#a3d0d4;
   --tono:#222629;
   --sobre:#0e1616;
   --manta:#1b1d21;
   --sombra:0 6px 21px #0002;
-  --luz:radial-gradient(ellipse min(89vw,530px) 356px at 88% calc(var(--seguro) + 112px),#3f6b4f5f,transparent 90%),
-        radial-gradient(ellipse min(82vw,530px) 315px at 32% calc(var(--seguro) + 50px),#2f4a2e38,transparent);
+  --luz:radial-gradient(ellipse min(100vw,580px) 380px at 95% calc(var(--seguro) + 75px),#2f5f6c5c 0%,#2f5f6c30 45%,#2f5f6c00 96%),
+    radial-gradient(ellipse min(95vw,560px) 340px at 8% calc(var(--seguro) + 90px),#5a4a2c3d,#5a4a2c00 94%);
 }
 :root[data-modo=claro] {
   --texto:#27251f;
@@ -44,7 +44,8 @@
   --manta:#fffdf6;
   --tono:#f2ecdf;
   --linea:#e5ddcd;
-  --luz:radial-gradient(ellipse min(85vw,500px) 335px at 91% calc(var(--seguro) + 110px),#b9d6bd68,transparent);
+  --luz:radial-gradient(ellipse min(100vw,580px) 380px at 95% calc(var(--seguro) + 70px),#c3dde680 0%,#c3dde640 45%,#c3dde600 96%),
+    radial-gradient(ellipse min(95vw,560px) 340px at 8% calc(var(--seguro) + 90px),#fbe2bd80,#fbe2bd00 94%);
 }
 :root {
   --em-papel: var(--fondo);
