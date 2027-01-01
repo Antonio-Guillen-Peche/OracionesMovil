@@ -93,7 +93,7 @@ const iconos = {
       </text>
     </>
   ),
-  compartir: <path d="M12 15V2m-5 5 5-5 5 5M6 10H4v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9h-2" />,
+  compartir: <path d="M14.5 5.5l6 6-6 6M20 11.5h-7.5A8.5 8.5 0 0 0 4 20" />,
   enlace: <path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M10 14 21 3m-7 0h7v7" />,
   borrar: <path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7" />,
   listo: <path d="m4 12 5 5L20 6" />,
