@@ -4,21 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#e1faf5">
+  <meta name="theme-color" content="#edf4ec">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Oración mental">
     <meta name="referrer" content="no-referrer">
     <title>Oración mental</title>
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="apple-touch-icon" sizes="180x180" href="./verde-180.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="./verde-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./bosque-180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./bosque-192.png">
     <link rel="preload" href="./manrope.woff2" as="font" type="font/woff2" crossorigin>
     <style>
       html,body { margin:0 }
-      :root { --cielo:#e1faf5 }
-      :root[data-modo=noche] { --cielo:#18332f }
-      :root[data-modo=claro] { --cielo:#f3f6e9 }
+      :root { --cielo:#edf4ec }
+      :root[data-modo=noche] { --cielo:#1b2a20 }
+      :root[data-modo=claro] { --cielo:#f3f4e6 }
       html { background-color:var(--cielo) }
     </style>
   </head>
@@ -27,7 +27,7 @@
 /* Primero desaparece el símbolo central. Después se revela toda la interfaz a la vez. */
 #apertura[hidden], #apertura [hidden] { display:none !important }
 #apertura {
-  --sello-color:#2f6457; --sello-oro:#c99a3e;
+  --sello-color:#2c5a43; --sello-oro:#c99a3e;
   position:fixed; inset:0; z-index:100000; display:block; margin:0; padding:0;
   --papel:#fff;
   background:linear-gradient(to bottom,var(--cielo) calc(env(safe-area-inset-top,0px) + 14px),var(--papel) calc(env(safe-area-inset-top,0px) + 100px)); color:#142941; touch-action:none; user-select:none;
@@ -35,7 +35,7 @@
 }
 #apertura[data-aspecto=claro] { --papel:#fcf7ed; color:#28241e }
 #apertura[data-aspecto=noche] {
-  --sello-color:#93d2c0; --sello-oro:#e6bd6a;
+  --sello-color:#a9d3b5; --sello-oro:#e6bd6a;
   --papel:#101113; color:#f3f5fc; color-scheme:dark;
 }
 #apertura .identidad-inicial {

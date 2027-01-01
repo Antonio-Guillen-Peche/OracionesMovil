@@ -3,7 +3,7 @@
   --vidrio: #ffffff8c;
   --canto: linear-gradient(165deg, #fff 4%, #ffffff40 32%, #ffffff1f 62%, #ffffffd9 96%);
   --filo: #0b2a2a1f;
-  --gota: linear-gradient(180deg, #e9f8f6e6, #c5e8e5d9);
+  --gota: linear-gradient(180deg, #eaf3ebe6, #cfe2d2d9);
   --brillo: #fff;
 }
 :root[data-modo=claro] :is(nav.cristal, .filtros) { --vidrio: #fffaf08c; }
@@ -11,7 +11,7 @@
   --vidrio: #222b2880;
   --canto: linear-gradient(165deg, #ffffff8c 4%, #ffffff1f 34%, #ffffff12 64%, #ffffff66 96%);
   --filo: #0006;
-  --gota: linear-gradient(180deg, #22574c99, #173b32cc);
+  --gota: linear-gradient(180deg, #35593f99, #1f3626cc);
   --brillo: #ffffff59;
 }
 nav.cristal {

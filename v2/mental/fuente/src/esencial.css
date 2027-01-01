@@ -8,16 +8,16 @@
   --texto: #121417;
   --suave: #5c636e;
   --linea: #e6e9eb;
-  --verde: #00735e;
-  --app: #25604f;
+  --verde: #2c5a43;
+  --app: #2c5a43;
   --oro: var(--verde);
-  --calido: #e8f4f1;
+  --calido: #e9f0ea;
   --tono: #f3f5f6;
-  --onda: #97bfb6;
+  --onda: #a3bcab;
   --manta: #ffffff;
   --sombra: 0 4px 19px #101b3010;
-  --luz: radial-gradient(ellipse min(85vw,540px) 337px at 88% calc(var(--seguro) + 110px),#8bf2cfaa 0%,#8bf2cf69 38%,#8bf2cf00 95%),
-    radial-gradient(ellipse min(78vw,520px) 315px at 29% calc(var(--seguro) + 42px),#bcf4f785,#bcf4f700 94%);
+  --luz: radial-gradient(ellipse min(85vw,540px) 337px at 88% calc(var(--seguro) + 110px),#b9d6bdaa 0%,#b9d6bd69 38%,#b9d6bd00 95%),
+    radial-gradient(ellipse min(78vw,520px) 315px at 29% calc(var(--seguro) + 42px),#dfeccb90,#dfeccb00 94%);
   --margen: max(12px,calc(var(--lado) - 10px));
   --curva: cubic-bezier(.22,.75,.22,1);
 }
@@ -26,17 +26,17 @@
   --texto:#fafafa;
   --suave:#b6bbc1;
   --linea:#303538;
-  --verde:#91f0ce;
+  --verde:#a9d3b5;
   --oro:var(--verde);
-  --onda:#526965;
-  --calido:#19332d;
-  --app:#93d2c0;
+  --onda:#54695b;
+  --calido:#1e3026;
+  --app:#a9d3b5;
   --tono:#222629;
   --sobre:#0e1616;
   --manta:#1b1d21;
   --sombra:0 6px 21px #0002;
-  --luz:radial-gradient(ellipse min(89vw,530px) 356px at 88% calc(var(--seguro) + 112px),#358e784f,transparent 90%),
-        radial-gradient(ellipse min(82vw,530px) 315px at 32% calc(var(--seguro) + 50px),#12555138,transparent);
+  --luz:radial-gradient(ellipse min(89vw,530px) 356px at 88% calc(var(--seguro) + 112px),#3f6b4f5f,transparent 90%),
+        radial-gradient(ellipse min(82vw,530px) 315px at 32% calc(var(--seguro) + 50px),#2f4a2e38,transparent);
 }
 :root[data-modo=claro] {
   --texto:#27251f;
@@ -44,7 +44,7 @@
   --manta:#fffdf6;
   --tono:#f2ecdf;
   --linea:#e5ddcd;
-  --luz:radial-gradient(ellipse min(85vw,500px) 335px at 91% calc(var(--seguro) + 110px),#a0ecc668,transparent);
+  --luz:radial-gradient(ellipse min(85vw,500px) 335px at 91% calc(var(--seguro) + 110px),#b9d6bd68,transparent);
 }
 :root {
   --em-papel: var(--fondo);

@@ -39,7 +39,7 @@ export const pantallas = equipos.flatMap(([w, h, dpr]) =>
       ancho,
       alto,
       dpr,
-      archivo: 'arranque/verde-' + ancho + 'x' + alto + '.png',
+      archivo: 'arranque/bosque-' + ancho + 'x' + alto + '.png',
       media:
         'screen and (device-width:' +
         w +
@@ -88,33 +88,15 @@ export function arranque({ ancho, alto, dpr }) {
   )
 }
 
-// Icono como el resto de apps: símbolo arriba y nombre debajo, sobre papel claro.
+// Símbolo blanco sobre el color de la app, sin nombre.
 export function icono(lado, seguro = false) {
-  const escala = seguro ? 0.8 : 1
-  const s = 0.119
-  return (
-    '<svg xmlns="http://www.w3.org/2000/svg" width="' +
-    lado +
-    '" height="' +
-    lado +
-    '" viewBox="0 0 92 92">' +
-    '<defs><linearGradient id="papel" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#f4f0e8"/></linearGradient></defs>' +
-    '<rect width="92" height="92" fill="url(#papel)"/>' +
-    '<g transform="translate(46 46) scale(' +
-    escala +
-    ') translate(-46 -46)">' +
-    '<g transform="translate(46 34) scale(0.67) translate(-32 -32.6)">' +
-    trazo +
-    '</g><g transform="translate(' +
-    (46 - 350 * s) +
-    ' ' +
-    (67 - 240 * s) +
-    ') scale(' +
-    s +
-    ')">' +
-    contenido('nombre.svg') +
-    '</g></g></svg>'
-  )
+  const escala = seguro ? 0.785 : 1
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${lado}" height="${lado}" viewBox="0 0 92 92">
+<defs><radialGradient id="fondo" cx="28%" cy="18%" r="105%"><stop stop-color="#6d9a7f"/><stop offset=".5" stop-color="#2f6048"/><stop offset="1" stop-color="#193a2a"/></radialGradient></defs>
+<rect width="92" height="92" fill="url(#fondo)"/>
+<g transform="translate(46 46) scale(${escala * 0.872}) translate(-32 -32.6)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+<path d="M32 3.5c-4.6 5.9-5.9 10.5-3.3 14.4 1.4 2 5.2 2 6.6 0 2.6-3.9 1.3-8.5-3.3-14.4Z" fill="#f2c46c" stroke="none"/>
+<path d="M32 19.5v4" stroke-width="3"/><rect x="22.8" y="25" width="18.4" height="29" rx="4" stroke-width="5.4"/><path d="M16.4 59.3h31.2" stroke-width="5.4"/></g></svg>`
 }
 export const enlaces = pantallas
   .map(
